@@ -210,6 +210,7 @@ body.fill-mode .lite-hide-in-fill { display: none !important; }
   border-radius: 12px; padding: 20px; margin: 14px 0;
 }
 .fg-qr-box img { max-width: 280px; width: 100%; background: #fff; padding: 10px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+body.cloud-mode .cloud-hide { display: none !important; }
 
 </style>
 <style>
@@ -857,6 +858,7 @@ body.fill-mode .lite-hide-in-fill { display: none !important; }
         <div class="pt-entry-btns">
           <button class="pt-btn pt-btn-teal pt-btn-block" onclick="Portal.openLite('audience')">现场填写</button>
           <button class="pt-btn pt-btn-ghost pt-btn-block" onclick="Portal.openLite('admin')">管理后台</button>
+          <button class="pt-btn pt-btn-ghost pt-btn-block" onclick="Portal.openSingleQrModal('lite')">📱 生成快筛二维码</button>
         </div>
       </div>
 
@@ -873,13 +875,14 @@ body.fill-mode .lite-hide-in-fill { display: none !important; }
         <div class="pt-entry-btns">
           <button class="pt-btn pt-btn-primary pt-btn-block" onclick="Portal.openFull('guest')">现场填写</button>
           <button class="pt-btn pt-btn-ghost pt-btn-block" onclick="Portal.openFull('dashboard')">管理后台</button>
+          <button class="pt-btn pt-btn-ghost pt-btn-block" onclick="Portal.openSingleQrModal('full')">📱 生成深度二维码</button>
         </div>
       </div>
     </div>
 
     <div class="pt-tools-bar">
       <button class="pt-btn pt-btn-white" onclick="Portal.openScreensaverModal()">🖼 生成双码屏保</button>
-      <button class="pt-btn pt-btn-outline-light" onclick="Portal.openScanner('auto')">📷 扫码接收问卷</button>
+      <button class="pt-btn pt-btn-outline-light cloud-hide" onclick="Portal.openScanner('auto')">📷 扫码接收问卷</button>
     </div>
   </div>
 </div>
@@ -925,6 +928,41 @@ body.fill-mode .lite-hide-in-fill { display: none !important; }
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Portal.downloadPoster()">下载屏保图 (.png)</button>
       <button class="pt-btn pt-btn-ghost" onclick="Portal.closeModal('ptScreensaverModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 1B: SINGLE-QR PRESENTATION / CONFERENCE POSTER
+     ========================================================= -->
+<div class="pt-modal-backdrop" id="ptSingleQrModal">
+  <div class="pt-modal" style="max-width:560px;">
+    <div class="pt-modal-head">
+      <h3 id="ptSingleQrHeading">生成专属二维码</h3>
+      <button class="pt-close" onclick="Portal.closeModal('ptSingleQrModal')">&times;</button>
+    </div>
+    <div class="pt-field">
+      <label>网页链接</label>
+      <input id="ptSingleUrl" placeholder="https://assess.tomatischina.cn/" oninput="Portal.drawSingleQr()" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="pt-field">
+        <label>投屏标题</label>
+        <input id="ptSingleTitle" oninput="Portal.drawSingleQr()" />
+      </div>
+      <div class="pt-field">
+        <label>副标题</label>
+        <input id="ptSingleSub" oninput="Portal.drawSingleQr()" />
+      </div>
+    </div>
+    <div style="text-align:center;margin:10px 0;">
+      <canvas id="ptSingleCanvas" width="1200" height="1200" style="max-width:100%;max-height:380px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.14);"></canvas>
+    </div>
+    <div id="ptSingleLinkBox" style="font-size:12px;color:#4B5563;background:#F8FAFC;padding:8px 12px;border-radius:8px;margin-bottom:12px;word-break:break-all;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Portal.downloadSingleQr()">下载高清图 (.png)</button>
+      <button class="pt-btn pt-btn-teal" onclick="Portal.copySingleQrLink()">复制链接</button>
+      <button class="pt-btn pt-btn-ghost" onclick="Portal.closeModal('ptSingleQrModal')">关闭</button>
     </div>
   </div>
 </div>
@@ -1174,7 +1212,7 @@ body.fill-mode .lite-hide-in-fill { display: none !important; }
       </div>
       <div class="adm-actions">
         <button class="adm-btn adm-btn-light" onclick="Portal.showHome()">← 主页</button>
-        <button class="adm-btn adm-btn-teal" onclick="Portal.openScanner('lite')">📷 扫码接收</button>
+        <button class="adm-btn adm-btn-teal cloud-hide" onclick="Portal.openScanner('lite')">📷 扫码接收</button>
         <button class="adm-btn adm-btn-light" onclick="Cloud.refreshLiteAdmin()">🔄 刷新</button>
         <button class="adm-btn adm-btn-light" onclick="exportBackupJSON()">💾 导出备份</button>
         <button class="adm-btn adm-btn-light" onclick="document.getElementById('importBackupInput').click()">📂 导入恢复</button>
@@ -1300,7 +1338,7 @@ body.fill-mode .lite-hide-in-fill { display: none !important; }
 </div>
 
 <div id="fullRoot" style="display:none;">
-<nav class="nav"><button onclick="Portal.showHome()">← 主页</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Cloud.refreshFullAdmin()">🔄 刷新</button><button onclick="Portal.openScanner('full')">📷 扫码接收</button><button onclick="renderDashboard()">工作台</button></nav>
+<nav class="nav"><button onclick="Portal.showHome()">← 主页</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Cloud.refreshFullAdmin()">🔄 刷新</button><button class="cloud-hide" onclick="Portal.openScanner('full')">📷 扫码接收</button><button onclick="renderDashboard()">工作台</button></nav>
 <div class="container" id="view"></div>
 </div>
 
@@ -2255,7 +2293,7 @@ function renderDashboard(){
     +'<button class="btn btn-primary" style="flex:1;min-width:150px" onclick="showNew()">+ 新建档案</button>'
     +'</div>'
     +'<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">'
-    +'<button class="btn btn-outline" style="flex:1;min-width:120px" onclick="Portal.openScanner(\'full\')">📷 扫码接收</button>'
+    +'<button class="btn btn-outline cloud-hide" style="flex:1;min-width:120px" onclick="Portal.openScanner(\'full\')">📷 扫码接收</button>'
     +'<button class="btn btn-outline" style="flex:1;min-width:120px" onclick="fullExportBackup()">导出备份</button>'
     +'<button class="btn btn-outline" style="flex:1;min-width:120px" onclick="fullTriggerImportBackup()">导入恢复</button>'
     +'</div>'
@@ -3780,6 +3818,7 @@ window.Cloud = (function() {
       if (!res.ok) return false;
       const d = await res.json();
       enabled = !!(d && d.ok && d.mode === 'cloud');
+      if (enabled && document.body) document.body.classList.add('cloud-mode');
       return enabled;
     } catch (e) {
       enabled = false;
@@ -4643,6 +4682,118 @@ window.Portal = (function() {
     document.body.removeChild(a);
   }
 
+  // ---- Single QR Poster Modal (Conference / Big Screen) ----
+  let singleQrType = 'lite';
+  let singleQrTargetUrl = '';
+
+  function openSingleQrModal(type) {
+    singleQrType = type === 'full' ? 'full' : 'lite';
+    const cu = window.Cloud && window.Cloud.isEnabled() ? window.Cloud.getUser() : null;
+    document.getElementById('ptSingleQrHeading').textContent =
+      singleQrType === 'lite' ? '精简快筛 · 专属二维码' : '深度评估 · 专属二维码';
+    const urlInp = document.getElementById('ptSingleUrl');
+    if (!urlInp.value && window.location.href.startsWith('http')) {
+      urlInp.value = window.location.href.split('?')[0].split('#')[0];
+    }
+    document.getElementById('ptSingleTitle').value =
+      singleQrType === 'lite' ? '视听整合快速筛查' : 'Tomatis SR + ER 深度评估';
+    document.getElementById('ptSingleSub').value =
+      cu ? '微信扫码填写 · 完成后自动提交' : '微信扫码填写';
+    document.getElementById('ptSingleQrModal').classList.add('open');
+    drawSingleQr();
+  }
+
+  function drawSingleQr() {
+    const rawUrl = (document.getElementById('ptSingleUrl').value || '').trim();
+    const base = rawUrl ? rawUrl.split('?')[0].split('#')[0] : 'https://assess.tomatischina.cn/';
+    const cu = window.Cloud && window.Cloud.isEnabled() ? window.Cloud.getUser() : null;
+    const ownerSuffix = cu ? ('&u=' + encodeURIComponent(cu.username)) : '';
+    singleQrTargetUrl = base + '?mode=' + singleQrType + '&fill=1' + ownerSuffix;
+
+    const title = (document.getElementById('ptSingleTitle').value || '').trim();
+    const sub = (document.getElementById('ptSingleSub').value || '').trim();
+    document.getElementById('ptSingleLinkBox').innerHTML =
+      (cu ? `<div><b>数据归属：</b>${cu.display_name}（${cu.username}）</div>` : '')
+      + `<div><b>扫码链接：</b>${singleQrTargetUrl}</div>`;
+
+    const canvas = document.getElementById('ptSingleCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const isLite = singleQrType === 'lite';
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    if (isLite) {
+      grad.addColorStop(0, '#0B3B49');
+      grad.addColorStop(1, '#007A87');
+    } else {
+      grad.addColorStop(0, '#0B274C');
+      grad.addColorStop(1, '#185FA5');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // White center card
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    ctx.fillStyle = '#FFFFFF';
+    rr(90, 90, W - 180, H - 180, 36);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isLite ? '#007A87' : '#0C447C';
+    ctx.font = 'bold 54px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(title, W / 2, 200);
+
+    ctx.fillStyle = '#4B5563';
+    ctx.font = '28px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(sub, W / 2, 256);
+
+    const qrSize = 620;
+    const qrX = (W - qrSize) / 2;
+    const qrY = 300;
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 4;
+    rr(qrX - 18, qrY - 18, qrSize + 36, qrSize + 36, 22);
+    ctx.stroke();
+    drawQrOnCanvas(ctx, singleQrTargetUrl, qrX, qrY, qrSize);
+
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 30px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('请用微信 / 相机扫描上方二维码', W / 2, 1005);
+
+    if (cu) {
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '24px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('归属账号：' + cu.display_name, W / 2, 1055);
+    }
+  }
+
+  function downloadSingleQr() {
+    const canvas = document.getElementById('ptSingleCanvas');
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = (singleQrType === 'lite' ? 'Tomatis_精简快筛二维码' : 'Tomatis_深度评估二维码') + '.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function copySingleQrLink() {
+    if (!singleQrTargetUrl) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(singleQrTargetUrl).then(() => alert('扫码链接已复制'), () => prompt('请复制链接：', singleQrTargetUrl));
+    } else {
+      prompt('请复制链接：', singleQrTargetUrl);
+    }
+  }
+
   // ---- Unified QR Scanner & Importer ----
   let scanStream = null;
   let scanRaf = null;
@@ -4853,6 +5004,10 @@ window.Portal = (function() {
     openScreensaverModal,
     drawPoster,
     downloadPoster,
+    openSingleQrModal,
+    drawSingleQr,
+    downloadSingleQr,
+    copySingleQrLink,
     openScanner,
     closeScanner,
     closeModal,

@@ -33,6 +33,7 @@ window.Cloud = (function() {
       if (!res.ok) return false;
       const d = await res.json();
       enabled = !!(d && d.ok && d.mode === 'cloud');
+      if (enabled && document.body) document.body.classList.add('cloud-mode');
       return enabled;
     } catch (e) {
       enabled = false;
