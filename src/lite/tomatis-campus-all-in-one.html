@@ -559,13 +559,12 @@
   <div id="audienceApp">
     <div class="app-shell">
       <div class="topbar">
-        <div class="topbar-title" id="secretTitle" onclick="handleSecretTap()">Tomatis 视听整合快筛 · 高校专场</div>
-        <div style="font-size:11.5px;opacity:0.85;">现场快速测评</div>
+        <div class="topbar-title" id="secretTitle" onclick="handleSecretTap()">视听整合快筛</div>
       </div>
 
       <div class="progress-wrap" id="progressWrap">
         <div class="progress-meta">
-          <span id="progressLabel">基础信息</span>
+          <span id="progressLabel">基本信息</span>
           <strong id="progressPct">0%</strong>
         </div>
         <div class="progress-track">
@@ -576,33 +575,20 @@
       <!-- Page 0: Cover -->
       <div class="page active" id="page-cover">
         <div class="card hero-card">
-          <div class="hero-tag">高校教职工子女学业发展公益筛查</div>
-          <h1 class="hero-title">学龄期儿童听觉效能与视听整合快速筛查</h1>
-          <p class="hero-desc">
-            聚焦“听得见却学不进”、读写跳行、写作业磨蹭与情绪易怒，从听觉神经科学与视听协同视角，3 分钟定位孩子的学业底层卡点。
-          </p>
-          <div class="feature-grid">
-            <div class="feature-item"><span class="ico">⏱</span>约 3 分钟</div>
-            <div class="feature-item"><span class="ico">📊</span>即时雷达图</div>
-            <div class="feature-item"><span class="ico">🎯</span>精准分流</div>
+          <h1 class="hero-title">视听整合快速筛查</h1>
+          <div class="feature-grid" style="margin-top:14px;">
+            <div class="feature-item"><span class="ico">📋</span>14 题</div>
+            <div class="feature-item"><span class="ico">⏱</span>约 2 分钟</div>
+            <div class="feature-item"><span class="ico">📊</span>即时报告</div>
           </div>
         </div>
 
-        <div class="notice-box">
-          <strong>评估说明：</strong>本快筛依据 Tomatis 现代听觉加工与视听整合评估框架设计，仅用于教育发展与功能支持参考，不作为临床医疗诊断。所有数据仅用于本场公益指导与深度测评沟通。
-        </div>
-
-        <div class="card">
-          <div class="dim-title" style="font-size:14.5px;margin-bottom:8px;">您将获得：</div>
-          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--muted);">
-            <li>孩子在<strong>听觉专注、视听读写、情绪稳态、协调执行</strong> 4 大维度的即时能力画像；</li>
-            <li>基于红/黄/绿三色预警的个性化家庭支持建议；</li>
-            <li>黄/红灯预警家庭可凭报告结果，与主办方工作人员沟通预约<strong>教职工专享 45 分钟线下深度测评</strong>。</li>
-          </ul>
+        <div class="notice-box" style="font-size:12px;">
+          本筛查仅供教育发展参考，不作为医疗诊断。
         </div>
 
         <div class="btn-row">
-          <button class="btn btn-primary" onclick="goStep(1)">开始 3 分钟快速测评</button>
+          <button class="btn btn-primary" onclick="goStep(1)">开始测评</button>
         </div>
       </div>
 
@@ -610,27 +596,26 @@
       <div class="page" id="page-info">
         <div class="card">
           <div class="dim-header">
-            <h2 class="dim-title">基本信息登记</h2>
-            <p class="dim-sub">仅用于生成专属报告及后续人工沟通</p>
+            <h2 class="dim-title">基本信息</h2>
           </div>
 
           <div class="form-group">
-            <label class="form-label">家长姓名 / 称呼（选填）</label>
-            <input type="text" class="input-text" id="parentName" placeholder="例如：张老师" />
+            <label class="form-label">家长姓名（选填）</label>
+            <input type="text" class="input-text" id="parentName" placeholder="请输入姓名或称呼" />
           </div>
 
           <div class="form-group">
-            <label class="form-label">所属院系 / 部门（选填）</label>
-            <input type="text" class="input-text" id="department" placeholder="例如：计算机学院 / 校医院" />
+            <label class="form-label">单位 / 部门（选填）</label>
+            <input type="text" class="input-text" id="department" placeholder="选填" />
           </div>
 
           <div class="form-group">
-            <label class="form-label">联系手机号<span class="req">*</span></label>
-            <input type="tel" class="input-text" id="phone" maxlength="11" placeholder="用于接收评估建议与后续沟通" />
+            <label class="form-label">手机号<span class="req">*</span></label>
+            <input type="tel" class="input-text" id="phone" maxlength="11" placeholder="11 位手机号" />
           </div>
 
           <div class="form-group">
-            <label class="form-label">孩子当前年级<span class="req">*</span></label>
+            <label class="form-label">孩子年级<span class="req">*</span></label>
             <div class="chip-group" id="gradeChips">
               <div class="chip" onclick="selectChip('gradeChips', this)">小学 1–2 年级</div>
               <div class="chip" onclick="selectChip('gradeChips', this)">小学 3–4 年级</div>
@@ -640,7 +625,7 @@
           </div>
 
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">当前最困扰的 1 项学业表现<span class="req">*</span></label>
+            <label class="form-label">主要困扰<span class="req">*</span></label>
             <div class="chip-group" id="concernChips">
               <div class="chip" onclick="selectChip('concernChips', this)">课堂走神 / 听漏指令</div>
               <div class="chip" onclick="selectChip('concernChips', this)">阅读跳行 / 抄写慢</div>
@@ -649,14 +634,14 @@
               <div class="chip" onclick="selectChip('concernChips', this)">其它</div>
             </div>
             <div id="otherConcernWrap" style="display:none;margin-top:10px;">
-              <input type="text" class="input-text" id="otherConcernInput" placeholder="请手动填写您最关心的学业或发展问题..." />
+              <input type="text" class="input-text" id="otherConcernInput" placeholder="请简述主要困扰..." />
             </div>
           </div>
         </div>
 
         <div class="btn-row">
           <button class="btn btn-secondary" onclick="goStep(0)">返回</button>
-          <button class="btn btn-primary" onclick="validateInfoAndNext()">下一步：进入测评</button>
+          <button class="btn btn-primary" onclick="validateInfoAndNext()">下一步</button>
         </div>
       </div>
 

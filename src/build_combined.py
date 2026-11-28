@@ -89,10 +89,12 @@ lite_script = re.search(r'<script>([\s\S]*?)</script>', lite_raw).group(1)
 lite_css_scoped = scope_css(lite_style, '#liteRoot')
 
 # Modify Lite HTML:
-# - Add "← 主界面" button in topbar (hidden in fill mode)
+# - Add "← 主页" button in topbar (hidden in fill mode)
+lite_topbar_target = '<div class="topbar-title" id="secretTitle" onclick="handleSecretTap()">视听整合快筛</div>'
+assert lite_topbar_target in lite_body, "Lite topbar title not found"
 lite_body = lite_body.replace(
-    '<span class="topbar-title" id="topbarTitle">Tomatis 视听整合快速筛查</span>',
-    '<div style="display:flex;align-items:center;gap:8px;"><button class="pt-mini-back lite-hide-in-fill" onclick="Portal.showHome()">← 主界面</button><span class="topbar-title" id="topbarTitle">Tomatis 视听整合快速筛查</span></div>',
+    lite_topbar_target,
+    '<div style="display:flex;align-items:center;gap:8px;"><button class="pt-mini-back lite-hide-in-fill" onclick="Portal.showHome()">← 主页</button><div class="topbar-title" id="secretTitle" onclick="handleSecretTap()">视听整合快筛</div></div>',
     1
 )
 # - Add Result QR Box at top of #page-result
@@ -101,16 +103,17 @@ lite_body = lite_body.replace(
     '<div id="liteResultQrBox" style="display:none;margin-bottom:14px;"></div>\n        <div id="resultBanner" class="result-banner green">',
     1
 )
-# - Add "📷 扫码接收" and "← 主界面" buttons in Lite admin header
+# - Add "📷 扫码接收" and "← 主页" buttons in Lite admin header
 lite_body = lite_body.replace(
     '<button class="adm-btn adm-btn-warn" onclick="exitAdmin()">← 返回家长问卷</button>',
-    '<button class="adm-btn adm-btn-light" onclick="Portal.showHome()">🏠 主界面</button>\n        <button class="adm-btn adm-btn-teal" onclick="Portal.openScanner(\'lite\')">📷 扫码接收问卷</button>\n        <button class="adm-btn adm-btn-warn" onclick="exitAdmin()">← 返回家长问卷</button>',
+    '<button class="adm-btn adm-btn-light" onclick="Portal.showHome()">← 主页</button>\n        <button class="adm-btn adm-btn-teal" onclick="Portal.openScanner(\'lite\')">📷 扫码接收</button>\n        <button class="adm-btn adm-btn-warn" onclick="exitAdmin()">现场填写</button>',
     1
 )
 
 # Modify Lite JS:
-# - Rename global `state` -> `liteState` cleanly
-lite_script = re.sub(r'(?<![.\w$"\'])state(?=\s*=|\.)', 'liteState', lite_script)
+# - Rename global `state` -> `liteState` cleanly (including spread `...state.info` / `...state.answers`!)
+lite_script = re.sub(r'(?:(?<=\.\.\.)|(?<![.\w$"\']))state(?=\s*=|\.)', 'liteState', lite_script)
+assert '...state.' not in lite_script and 'state.info' not in lite_script and 'state.answers' not in lite_script, "Unreplaced state reference in lite_script!"
 # - Hook saveRecord() to also render Result QR card
 lite_script = lite_script.replace(
     '      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));',
@@ -166,10 +169,10 @@ full_script = re.search(r'<body>[\s\S]*?<script>([\s\S]*?)</script>', full_raw).
 
 full_css_scoped = scope_css(full_style, '#fullRoot')
 
-# Modify Full HTML nav to add "← 主界面"
+# Modify Full HTML nav to add "← 主页"
 full_body = full_body.replace(
     '<nav class="nav"><h1>Tomatis 儿童发展评估</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="renderDashboard()">工作台</button></nav>',
-    '<nav class="nav"><button onclick="Portal.showHome()">← 主界面</button><h1>Tomatis 完整版评估</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Portal.openScanner(\'full\')">📷 扫码接收</button><button onclick="renderDashboard()">工作台</button></nav>',
+    '<nav class="nav"><button onclick="Portal.showHome()">← 主页</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Portal.openScanner(\'full\')">📷 扫码接收</button><button onclick="renderDashboard()">工作台</button></nav>',
     1
 )
 
@@ -178,16 +181,15 @@ full_body = full_body.replace(
 old_full_dash = """h+='</div><div class="card"><button class="btn btn-primary btn-block" onclick="showNew()">+ 新建档案</button></div>';"""
 new_full_dash = """h+='</div><div class="card">'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap">'
-    +'<button class="btn btn-primary" style="flex:1;min-width:160px" onclick="showNew()">+ 新建档案（训练师录入）</button>'
-    +'<button class="btn btn-primary" style="flex:1;min-width:160px;background:#007A87" onclick="FullGuest.start(\\'local\\')">📱 客户现场填写（iPad模式）</button>'
+    +'<button class="btn btn-primary" style="flex:1;min-width:150px;background:#007A87" onclick="FullGuest.start(\\'local\\')">现场填写</button>'
+    +'<button class="btn btn-primary" style="flex:1;min-width:150px" onclick="showNew()">+ 新建档案</button>'
     +'</div>'
     +'<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">'
-    +'<button class="btn btn-outline" style="flex:1;min-width:140px" onclick="Portal.openScanner(\\'full\\')">📷 扫码 / 粘贴接收问卷</button>'
-    +'<button class="btn btn-outline" style="flex:1;min-width:140px" onclick="fullExportBackup()">💾 导出全部档案备份</button>'
-    +'<button class="btn btn-outline" style="flex:1;min-width:140px" onclick="fullTriggerImportBackup()">📂 导入恢复备份</button>'
+    +'<button class="btn btn-outline" style="flex:1;min-width:120px" onclick="Portal.openScanner(\\'full\\')">📷 扫码接收</button>'
+    +'<button class="btn btn-outline" style="flex:1;min-width:120px" onclick="fullExportBackup()">导出备份</button>'
+    +'<button class="btn btn-outline" style="flex:1;min-width:120px" onclick="fullTriggerImportBackup()">导入恢复</button>'
     +'</div>'
     +'<input type="file" id="fullBackupFileInput" accept=".json,application/json" style="display:none" onchange="fullHandleImportBackup(this)">'
-    +'<p style="font-size:12px;color:var(--gray-400);margin-top:8px">提示：完整版档案独立保存在本机浏览器中，与精简版数据互不干扰；换电脑前请导出备份。</p>'
     +'</div>';"""
 assert old_full_dash in full_script, "Full dashboard target not found"
 full_script = full_script.replace(old_full_dash, new_full_dash, 1)
@@ -421,50 +423,46 @@ portal_html = """
       此状态下只能看到界面、按钮无法点击。请改用：<b>① 电脑浏览器双击打开</b>；或 <b>② 部署为 https:// 网页链接后用 iPad Safari 打开（可添加到主屏幕当 App 用）</b>；或 <b>③ 使用支持本地运行 JS 的 iPad 应用（如 Documents / Koder）打开</b>。
     </div>
     <div class="pt-hero">
-      <div class="pt-badge">Tomatis 评估与筛查整合工作台 · 二合一单文件版</div>
-      <h1>Tomatis 双问卷评估系统</h1>
-      <p>精简快筛与完整评估双系统合一 · 数据独立保存 · 支持 iPad 现场填写与双码屏保扫码入库</p>
+      <h1>Tomatis 评估系统</h1>
     </div>
 
     <div class="pt-grid">
       <!-- Entry 1: Lite -->
       <div class="pt-entry">
         <div>
-          <span class="pt-entry-tag pt-tag-lite">精简版 · 快速筛查</span>
-          <h2>听觉效能与视听整合快筛</h2>
-          <p class="pt-desc">适合初访接待、讲座活动与快速初筛。家长约 2 分钟即可完成，立即生成红/黄/绿灯评估与四维雷达图。</p>
+          <span class="pt-entry-tag pt-tag-lite">精简快筛</span>
+          <h2>视听整合快筛</h2>
           <div class="pt-meta">
-            <div>📋 题量：<b>14 题</b>（4 维度 + 安全红线）</div>
-            <div>💾 本机已存记录：<b id="ptLiteCount">0</b> 份（独立存储）</div>
+            <div>14 题 · 约 2 分钟</div>
+            <div>已存记录：<b id="ptLiteCount">0</b> 份</div>
           </div>
         </div>
         <div class="pt-entry-btns">
-          <button class="pt-btn pt-btn-teal pt-btn-block" onclick="Portal.openLite('audience')">进入精简版（家长填写 / 现场使用）</button>
-          <button class="pt-btn pt-btn-ghost pt-btn-block" onclick="Portal.openLite('admin')">进入精简版管理后台（密码 2026）</button>
+          <button class="pt-btn pt-btn-teal pt-btn-block" onclick="Portal.openLite('audience')">现场填写</button>
+          <button class="pt-btn pt-btn-ghost pt-btn-block" onclick="Portal.openLite('admin')">管理后台</button>
         </div>
       </div>
 
       <!-- Entry 2: Full -->
       <div class="pt-entry">
         <div>
-          <span class="pt-entry-tag pt-tag-full">完整版 · 专业深度评估</span>
-          <h2>Tomatis SR + ER 全面发展评估</h2>
-          <p class="pt-desc">适合建档与深度训练方案设计。支持 SR 感官调节 + ER 执行调节连续作答、专业建议、听力曲线及训练档案追踪。</p>
+          <span class="pt-entry-tag pt-tag-full">深度评估</span>
+          <h2>SR + ER 发展评估</h2>
           <div class="pt-meta">
-            <div>📋 题量：<b>SR 103 题 + ER 56 题</b>（可连填或仅交 SR）</div>
-            <div>💾 本机已存档案：<b id="ptFullCount">0</b> 份（独立存储）</div>
+            <div>SR 103 题 + ER 56 题</div>
+            <div>已存档案：<b id="ptFullCount">0</b> 份</div>
           </div>
         </div>
         <div class="pt-entry-btns">
-          <button class="pt-btn pt-btn-primary pt-btn-block" onclick="Portal.openFull('dashboard')">进入完整版工作台（档案管理与报告）</button>
-          <button class="pt-btn pt-btn-ghost pt-btn-block" onclick="Portal.openFull('guest')">完整版 · 客户现场填写模式（隐藏档案）</button>
+          <button class="pt-btn pt-btn-primary pt-btn-block" onclick="Portal.openFull('guest')">现场填写</button>
+          <button class="pt-btn pt-btn-ghost pt-btn-block" onclick="Portal.openFull('dashboard')">管理后台</button>
         </div>
       </div>
     </div>
 
     <div class="pt-tools-bar">
-      <button class="pt-btn pt-btn-white" onclick="Portal.openScreensaverModal()">🖼 生成 iPad 双码屏保海报</button>
-      <button class="pt-btn pt-btn-outline-light" onclick="Portal.openScanner('auto')">📷 扫码 / 粘贴接收客户手机问卷</button>
+      <button class="pt-btn pt-btn-white" onclick="Portal.openScreensaverModal()">🖼 生成双码屏保</button>
+      <button class="pt-btn pt-btn-outline-light" onclick="Portal.openScanner('auto')">📷 扫码接收问卷</button>
     </div>
   </div>
 </div>
@@ -486,24 +484,21 @@ portal_html = """
 <div class="pt-modal-backdrop" id="ptScreensaverModal">
   <div class="pt-modal">
     <div class="pt-modal-head">
-      <h3>🖼 生成 iPad 双二维码屏保海报</h3>
+      <h3>生成双码屏保</h3>
       <button class="pt-close" onclick="Portal.closeModal('ptScreensaverModal')">&times;</button>
     </div>
-    <p style="font-size:13px;color:#4B5563;margin:0 0 12px;">
-      输入本文件部署后的公网网址（如 <code>https://你的域名/tomatis.html</code>），即可离线生成包含<b>精简版</b>和<b>完整版</b>双二维码的高清屏保图，保存至 iPad 相册设为锁屏壁纸。
-    </p>
     <div class="pt-field">
-      <label>部署后的网页链接（Base URL）</label>
-      <input id="ptPosterUrl" placeholder="例如：https://your-domain.com/tomatis.html" oninput="Portal.drawPoster()" />
+      <label>网页链接</label>
+      <input id="ptPosterUrl" placeholder="https://mandel1984.github.io/TM-assessment/" oninput="Portal.drawPoster()" />
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div class="pt-field">
-        <label>海报主标题</label>
+        <label>主标题</label>
         <input id="ptPosterTitle" value="Tomatis 儿童发展评估" oninput="Portal.drawPoster()" />
       </div>
       <div class="pt-field">
-        <label>副标题 / 引导语</label>
-        <input id="ptPosterSub" value="微信或相机扫码填写 · 完成后向老师出示结果码" oninput="Portal.drawPoster()" />
+        <label>副标题</label>
+        <input id="ptPosterSub" value="扫码填写 · 完成后向老师出示结果码" oninput="Portal.drawPoster()" />
       </div>
     </div>
     <div style="text-align:center;margin:12px 0;">
@@ -511,7 +506,7 @@ portal_html = """
     </div>
     <div id="ptPosterLinks" style="font-size:12px;color:#4B5563;background:#F8FAFC;padding:10px 12px;border-radius:8px;margin-bottom:14px;word-break:break-all;line-height:1.7;"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Portal.downloadPoster()">⬇ 下载高清屏保图片 (.png)</button>
+      <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Portal.downloadPoster()">下载屏保图 (.png)</button>
       <button class="pt-btn pt-btn-ghost" onclick="Portal.closeModal('ptScreensaverModal')">关闭</button>
     </div>
   </div>
@@ -523,12 +518,9 @@ portal_html = """
 <div class="pt-modal-backdrop" id="ptScannerModal">
   <div class="pt-modal" style="max-width:540px;">
     <div class="pt-modal-head">
-      <h3>📷 扫码 / 粘贴接收客户问卷</h3>
+      <h3>扫码接收问卷</h3>
       <button class="pt-close" onclick="Portal.closeScanner()">&times;</button>
     </div>
-    <p style="font-size:13px;color:#4B5563;margin:0 0 12px;">
-      自动识别<b>精简版（TML1）</b>与<b>完整版（TMF1）</b>结果码，解码后立即存入对应系统的本地档案库。
-    </p>
 
     <div class="pt-video-wrap" id="ptVideoWrap">
       <video id="ptScanVideo" playsinline autoplay muted></video>
@@ -537,18 +529,18 @@ portal_html = """
     <canvas id="ptScanCanvas" style="display:none;"></canvas>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-      <button class="pt-btn pt-btn-primary" id="ptCamBtn" style="flex:1;" onclick="Portal.toggleCamera()">📷 开启摄像头实时扫码</button>
-      <button class="pt-btn pt-btn-teal" style="flex:1;" onclick="document.getElementById('ptPhotoInput').click()">🖼 拍照 / 选图识别二维码</button>
+      <button class="pt-btn pt-btn-primary" id="ptCamBtn" style="flex:1;" onclick="Portal.toggleCamera()">📷 摄像头扫码</button>
+      <button class="pt-btn pt-btn-teal" style="flex:1;" onclick="document.getElementById('ptPhotoInput').click()">🖼 拍照识别</button>
       <input type="file" id="ptPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="Portal.decodeQrImage(this)" />
     </div>
-    <div id="ptScanStatus" style="font-size:12.5px;color:#6B7280;margin-bottom:12px;">提示：若在本地 file:// 下浏览器限制实时摄像头，请直接点“拍照 / 选图识别”调用 iPad 相机，或使用下方粘贴框。</div>
+    <div id="ptScanStatus" style="font-size:12.5px;color:#6B7280;margin-bottom:12px;"></div>
 
     <div class="pt-field" style="border-top:1px solid #E5E7EB;padding-top:12px;">
-      <label>备用方案：粘贴客户发来的结果码文本（以 TML1: 或 TMF1: 开头）</label>
-      <textarea id="ptPasteCode" rows="3" placeholder="将客户手机复制的结果码粘贴到此处..."></textarea>
+      <label>或粘贴结果码</label>
+      <textarea id="ptPasteCode" rows="3" placeholder="粘贴 TML1: 或 TMF1: 开头的结果码"></textarea>
     </div>
     <div style="display:flex;gap:10px;">
-      <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Portal.importTextCode()">✅ 解析并存入本地</button>
+      <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Portal.importTextCode()">确认存入</button>
       <button class="pt-btn pt-btn-ghost" onclick="Portal.closeScanner()">关闭</button>
     </div>
   </div>
@@ -766,12 +758,11 @@ window.Portal = (function() {
     const isFill = window.PORTAL_FILL_MODE === 'lite';
     box.style.display = 'block';
     box.innerHTML = `
-      <div style="background:#fff;border:2px solid #007A87;border-radius:14px;padding:18px;text-align:center;box-shadow:0 4px 14px rgba(0,122,135,0.12);">
-        <div style="font-size:15px;font-weight:700;color:#007A87;margin-bottom:4px;">${isFill ? '✅ 问卷已填完 · 请向现场老师出示此结果二维码' : '📱 本次筛查结果二维码（已自动存本机，也可供其他设备扫码同步）'}</div>
-        <div style="font-size:12px;color:#6B7280;margin-bottom:10px;">老师用 iPad 扫码 1 秒入库，数据不经过云端</div>
+      <div style="background:#fff;border:2px solid #007A87;border-radius:14px;padding:16px;text-align:center;box-shadow:0 4px 14px rgba(0,122,135,0.12);">
+        <div style="font-size:15px;font-weight:700;color:#007A87;margin-bottom:8px;">${isFill ? '请向老师出示结果二维码' : '结果二维码（已存本机）'}</div>
         <img src="${dataUrl}" style="max-width:220px;width:100%;border-radius:8px;border:1px solid #E5E7EB;padding:6px;background:#fff;" />
         <div style="margin-top:10px;">
-          <button class="pt-btn pt-btn-ghost" style="font-size:12px;padding:6px 14px;" onclick="Portal.copyCodeText(this)" data-code="${code.replace(/"/g, '&quot;')}">📋 复制结果码文本（光线暗时备用）</button>
+          <button class="pt-btn pt-btn-ghost" style="font-size:12px;padding:6px 14px;" onclick="Portal.copyCodeText(this)" data-code="${code.replace(/"/g, '&quot;')}">复制结果码</button>
         </div>
       </div>
     `;
@@ -976,7 +967,7 @@ window.Portal = (function() {
   function openScanner(hint) {
     scanTargetHint = hint || 'auto';
     document.getElementById('ptPasteCode').value = '';
-    document.getElementById('ptScanStatus').textContent = '提示：可点“开启摄像头实时扫码”，或点“拍照/选图识别”调用 iPad 相机，或直接粘贴结果码。';
+    document.getElementById('ptScanStatus').textContent = '';
     document.getElementById('ptScannerModal').classList.add('open');
   }
 
@@ -984,7 +975,7 @@ window.Portal = (function() {
     if (scanRaf) { cancelAnimationFrame(scanRaf); scanRaf = null; }
     if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
     document.getElementById('ptVideoWrap').style.display = 'none';
-    document.getElementById('ptCamBtn').textContent = '📷 开启摄像头实时扫码';
+    document.getElementById('ptCamBtn').textContent = '📷 摄像头扫码';
   }
 
   function closeScanner() {
@@ -1194,15 +1185,15 @@ window.FullGuest = (function() {
       if (el) el.style.display = 'none';
     });
     document.getElementById('fullGuestRoot').style.display = 'block';
-    document.getElementById('fgNavTitle').textContent = 'Tomatis 儿童发展问卷 · 完整版';
+    document.getElementById('fgNavTitle').textContent = 'SR + ER 深度评估';
     document.getElementById('fgNavRight').innerHTML = mode === 'local'
-      ? '<button class="pt-mini-back" onclick="FullGuest.exitToAdmin()">🔒 老师返回工作台</button>'
-      : '<span style="font-size:12px;opacity:0.85;">家长填写端</span>';
+      ? '<button class="pt-mini-back" onclick="FullGuest.exitToAdmin()">🔒 返回后台</button>'
+      : '';
     render();
   }
 
   function exitToAdmin() {
-    const pwd = prompt('请输入管理员密码（默认 2026）返回工作台：');
+    const pwd = prompt('请输入密码（2026）：');
     if (pwd === Portal.FULL_ADMIN_PWD) {
       document.getElementById('fullGuestRoot').style.display = 'none';
       Portal.openFull('dashboard');
@@ -1224,15 +1215,14 @@ window.FullGuest = (function() {
     const h = data.history, n = h.neuro, tv = h.tinnitusVertigo, e = h.ear;
     const ck = v => v ? 'checked' : '';
     el.innerHTML = `<div class="fg-card">
-      <h2>第一步：孩子基本信息</h2>
-      <p style="font-size:13px;color:#6B7280;margin:0 0 14px;">请先填写基本信息，随后将进入 <b>SR 感官调节问卷</b>；SR 填完后可选择继续填写 <b>ER 执行调节问卷</b>，也可直接提交。</p>
-      <div class="pt-field"><label>孩子姓名 *</label><input id="fg_n" value="${data.name}" placeholder="请输入姓名或昵称"></div>
+      <h2>基本信息</h2>
+      <div class="pt-field"><label>孩子姓名 *</label><input id="fg_n" value="${data.name}" placeholder="姓名或昵称"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <div class="pt-field"><label>年龄（岁） *</label><input id="fg_a" type="number" min="1" max="18" value="${data.age}"></div>
         <div class="pt-field"><label>性别</label><select id="fg_g"><option ${data.gender==='男'?'selected':''}>男</option><option ${data.gender==='女'?'selected':''}>女</option></select></div>
       </div>
-      <div class="pt-field"><label>主诉问题（希望改善的表现，建议 100 字以内）</label><textarea id="fg_c" rows="2" placeholder="例：上课坐不住、写作业拖拉、对声音敏感……">${data.complaint}</textarea></div>
-      <div class="pt-field"><label>既往病史 · 神经系统疾病（如有请勾选）</label>
+      <div class="pt-field"><label>主诉问题</label><textarea id="fg_c" rows="2" placeholder="希望改善的表现（选填）">${data.complaint}</textarea></div>
+      <div class="pt-field"><label>神经系统病史</label>
         <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px;padding:4px 0;">
           <label style="font-weight:400;"><input type="checkbox" id="fg_ep" ${ck(n.epilepsy)}> 癫痫</label>
           <label style="font-weight:400;"><input type="checkbox" id="fg_enc" ${ck(n.encephalopathy)}> 脑病/脑发育异常</label>
@@ -1240,25 +1230,25 @@ window.FullGuest = (function() {
           <label style="font-weight:400;"><input type="checkbox" id="fg_st" ${ck(n.stroke)}> 中风/脑外伤</label>
           <label style="font-weight:400;"><input type="checkbox" id="fg_no" ${ck(n.other)}> 其他</label>
         </div>
-        <input id="fg_nd" placeholder="如有勾选请简述（选填）" value="${n.desc}" style="margin-top:4px;">
+        <input id="fg_nd" placeholder="补充说明（选填）" value="${n.desc}" style="margin-top:4px;">
       </div>
-      <div class="pt-field"><label>既往病史 · 耳鸣 / 眩晕（如有请勾选）</label>
+      <div class="pt-field"><label>耳鸣 / 眩晕</label>
         <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px;padding:4px 0;">
           <label style="font-weight:400;"><input type="checkbox" id="fg_tin" ${ck(tv.tinnitus)}> 耳鸣</label>
           <label style="font-weight:400;"><input type="checkbox" id="fg_ver" ${ck(tv.vertigo)}> 眩晕/头晕</label>
         </div>
-        <input id="fg_td" placeholder="如有勾选请简述（选填）" value="${tv.desc}" style="margin-top:4px;">
+        <input id="fg_td" placeholder="补充说明（选填）" value="${tv.desc}" style="margin-top:4px;">
       </div>
-      <div class="pt-field"><label>耳部病史（如有请勾选）</label>
+      <div class="pt-field"><label>耳部病史</label>
         <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px;padding:4px 0;">
           <label style="font-weight:400;"><input type="checkbox" id="fg_om" ${ck(e.otitisMedia)}> 中耳炎</label>
           <label style="font-weight:400;"><input type="checkbox" id="fg_surg" ${ck(e.surgery)}> 耳部手术</label>
           <label style="font-weight:400;"><input type="checkbox" id="fg_hl" ${ck(e.hearingLoss)}> 听力损失</label>
-          <label style="font-weight:400;"><input type="checkbox" id="fg_oe" ${ck(e.other)}> 其他耳部问题</label>
+          <label style="font-weight:400;"><input type="checkbox" id="fg_oe" ${ck(e.other)}> 其他</label>
         </div>
-        <input id="fg_ed" placeholder="如有勾选请简述（选填）" value="${e.desc}" style="margin-top:4px;">
+        <input id="fg_ed" placeholder="补充说明（选填）" value="${e.desc}" style="margin-top:4px;">
       </div>
-      <button class="pt-btn pt-btn-primary pt-btn-block" style="margin-top:10px;padding:13px;" onclick="FullGuest.saveInfoAndStartSR()">下一步：开始填写 SR 感官调节问卷 →</button>
+      <button class="pt-btn pt-btn-primary pt-btn-block" style="margin-top:10px;padding:13px;" onclick="FullGuest.saveInfoAndStartSR()">下一步：SR 问卷 →</button>
     </div>`;
   }
 
@@ -1385,17 +1375,13 @@ window.FullGuest = (function() {
     const srCnt = Object.keys(data.srAnswers).length;
     const srTot = Q.questionnaires.SR.item_count;
     const erCnt = Object.keys(data.erAnswers).length;
-    el.innerHTML = `<div class="fg-card" style="text-align:center;padding:30px 22px;">
-      <div style="font-size:44px;margin-bottom:8px;">🎉</div>
-      <h2 style="border:none;text-align:center;margin-bottom:8px;">SR 感官调节问卷已完成！</h2>
-      <p style="font-size:14px;color:#4B5563;margin-bottom:20px;">
-        您已完成 SR 问卷 <b>${srCnt} / ${srTot}</b> 题。<br>
-        接下来您可以继续填写 <b>ER 执行调节问卷</b>（4 个维度共 56 题，评估情绪、语言、注意力与身体协调），也可以现在直接提交。
-      </p>
-      <div style="display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto;">
-        <button class="pt-btn pt-btn-primary" style="padding:14px;font-size:15px;" onclick="FullGuest.startER()">继续填写 ER 执行调节问卷（推荐）${erCnt?' · 已填'+erCnt+'题':''}</button>
-        <button class="pt-btn pt-btn-teal" style="padding:13px;" onclick="FullGuest.submitAll()">不填 ER，直接提交 SR 问卷</button>
-        <button class="pt-btn pt-btn-ghost" onclick="FullGuest.backToSR()">← 返回修改 SR 问卷</button>
+    el.innerHTML = `<div class="fg-card" style="text-align:center;padding:28px 22px;">
+      <h2 style="border:none;text-align:center;margin-bottom:8px;">SR 问卷已完成</h2>
+      <p style="font-size:14px;color:#4B5563;margin-bottom:20px;">已答 <b>${srCnt} / ${srTot}</b> 题</p>
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:400px;margin:0 auto;">
+        <button class="pt-btn pt-btn-primary" style="padding:14px;font-size:15px;" onclick="FullGuest.startER()">继续填写 ER 问卷（56 题）${erCnt?' · 已填'+erCnt+'题':''}</button>
+        <button class="pt-btn pt-btn-teal" style="padding:13px;" onclick="FullGuest.submitAll()">跳过 ER，直接提交</button>
+        <button class="pt-btn pt-btn-ghost" onclick="FullGuest.backToSR()">← 返回修改 SR</button>
       </div>
     </div>`;
   }
@@ -1429,31 +1415,30 @@ window.FullGuest = (function() {
     if (mode === 'qr') {
       const qrUrl = Portal.makeQrDataUrl(lastSubmittedCode, 300, 'L');
       el.innerHTML = `<div class="fg-card" style="text-align:center;">
-        <h2 style="border:none;text-align:center;color:#047857;">✅ 问卷填写完成！</h2>
+        <h2 style="border:none;text-align:center;color:#047857;">填写完成</h2>
         <p style="font-size:14px;color:#4B5563;margin:0 0 10px;">
-          <b>${data.name}</b>（${data.age}岁）· 已答 SR <b>${srCnt}</b> 题${erCnt ? ' + ER <b>' + erCnt + '</b> 题' : '（未填 ER）'}
+          <b>${data.name}</b>（${data.age}岁）· SR ${srCnt} 题${erCnt ? ' + ER ' + erCnt + ' 题' : ''}
         </p>
         <div class="fg-qr-box">
-          <div style="font-size:15px;font-weight:700;color:#0C447C;margin-bottom:8px;">请将此结果二维码出示给现场老师扫码入库</div>
+          <div style="font-size:15px;font-weight:700;color:#0C447C;margin-bottom:8px;">请向老师出示结果二维码</div>
           <img src="${qrUrl}" alt="结果二维码" />
-          <div style="font-size:12px;color:#6B7280;margin-top:8px;">数据仅保存在您手机与老师 iPad 本地，不上传云端</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;max-width:360px;margin:14px auto 0;">
-          <button class="pt-btn pt-btn-ghost" onclick="Portal.copyCodeText(this)" data-code="${lastSubmittedCode.replace(/"/g, '&quot;')}">📋 复制结果码文本（备用：可微信发给老师）</button>
-          <button class="pt-btn pt-btn-ghost" onclick="FullGuest.start('qr')">重新填写下一位</button>
+          <button class="pt-btn pt-btn-ghost" onclick="Portal.copyCodeText(this)" data-code="${lastSubmittedCode.replace(/"/g, '&quot;')}">复制结果码</button>
+          <button class="pt-btn pt-btn-ghost" onclick="FullGuest.start('qr')">填写下一位</button>
         </div>
       </div>`;
     } else {
       el.innerHTML = `<div class="fg-card" style="text-align:center;padding:34px 22px;">
-        <div style="font-size:48px;margin-bottom:10px;">✅</div>
-        <h2 style="border:none;text-align:center;color:#047857;">问卷已自动保存至本机！</h2>
+        <div style="font-size:44px;margin-bottom:10px;">✅</div>
+        <h2 style="border:none;text-align:center;color:#047857;">已保存至本机</h2>
         <p style="font-size:14.5px;color:#4B5563;margin:10px 0 22px;">
-          <b>${data.name}</b>（${data.age}岁）· 已保存 SR <b>${srCnt}</b> 题${erCnt ? ' + ER <b>' + erCnt + '</b> 题' : ''}，并已自动生成评估报告。<br><br>
-          <b>感谢您的配合，请将 iPad 交还给现场老师。</b>
+          <b>${data.name}</b>（${data.age}岁）· SR ${srCnt} 题${erCnt ? ' + ER ' + erCnt + ' 题' : ''}<br><br>
+          <b>请将 iPad 交还老师</b>
         </p>
         <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">
-          <button class="pt-btn pt-btn-primary" onclick="FullGuest.exitToAdmin()">🔒 老师查看报告（返回工作台）</button>
-          <button class="pt-btn pt-btn-ghost" onclick="FullGuest.start('local')">继续填写下一位孩子</button>
+          <button class="pt-btn pt-btn-primary" onclick="FullGuest.exitToAdmin()">🔒 返回后台</button>
+          <button class="pt-btn pt-btn-ghost" onclick="FullGuest.start('local')">填写下一位</button>
         </div>
       </div>`;
     }
