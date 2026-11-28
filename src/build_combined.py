@@ -177,10 +177,10 @@ full_script = re.search(r'<body>[\s\S]*?<script>([\s\S]*?)</script>', full_raw).
 
 full_css_scoped = scope_css(full_style, '#fullRoot')
 
-# Modify Full HTML nav to add "← 主页" and "🔄 刷新"
+# Modify Full HTML nav to place "← 返回首页" and "← 返回工作台" side by side on the left
 full_body = full_body.replace(
     '<nav class="nav"><h1>Tomatis 儿童发展评估</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="renderDashboard()">工作台</button></nav>',
-    '<nav class="nav"><button onclick="Portal.showHome()">← 主页</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Cloud.refreshFullAdmin()">🔄 刷新</button><button class="cloud-hide" onclick="Portal.openScanner(\'full\')">📷 扫码接收</button><button onclick="renderDashboard()">工作台</button></nav>',
+    '<nav class="nav"><button onclick="Portal.showHome()">← 返回首页</button><button onclick="renderDashboard()">← 返回工作台</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Cloud.refreshFullAdmin()">🔄 刷新</button><button class="cloud-hide" onclick="Portal.openScanner(\'full\')">📷 扫码接收</button></nav>',
     1
 )
 

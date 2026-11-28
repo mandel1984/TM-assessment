@@ -709,6 +709,7 @@
           <span>至</span>
           <input type="date" id="liteDateEnd" onchange="applyLiteDateFilter()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;" />
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('all')">全部</button>
+          <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('today')">当天</button>
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('7d')">近 7 天</button>
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('30d')">近 30 天</button>
           <label style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#475569;font-size:12.5px;">
@@ -1405,6 +1406,10 @@
       const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
       if (kind === "all") {
         sEl.value = ""; eEl.value = "";
+      } else if (kind === "today") {
+        const today = fmt(new Date());
+        sEl.value = today;
+        eEl.value = today;
       } else {
         const now = new Date();
         const days = kind === "7d" ? 6 : 29;

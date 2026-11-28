@@ -1229,6 +1229,7 @@ body.cloud-mode .cloud-hide { display: none !important; }
           <span>至</span>
           <input type="date" id="liteDateEnd" onchange="applyLiteDateFilter()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;" />
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('all')">全部</button>
+          <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('today')">当天</button>
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('7d')">近 7 天</button>
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('30d')">近 30 天</button>
           <label style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#475569;font-size:12.5px;">
@@ -1353,7 +1354,7 @@ body.cloud-mode .cloud-hide { display: none !important; }
 </div>
 
 <div id="fullRoot" style="display:none;">
-<nav class="nav"><button onclick="Portal.showHome()">← 主页</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Cloud.refreshFullAdmin()">🔄 刷新</button><button class="cloud-hide" onclick="Portal.openScanner('full')">📷 扫码接收</button><button onclick="renderDashboard()">工作台</button></nav>
+<nav class="nav"><button onclick="Portal.showHome()">← 返回首页</button><button onclick="renderDashboard()">← 返回工作台</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Cloud.refreshFullAdmin()">🔄 刷新</button><button class="cloud-hide" onclick="Portal.openScanner('full')">📷 扫码接收</button></nav>
 <div class="container" id="view"></div>
 </div>
 
@@ -1936,6 +1937,10 @@ body.cloud-mode .cloud-hide { display: none !important; }
       const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
       if (kind === "all") {
         sEl.value = ""; eEl.value = "";
+      } else if (kind === "today") {
+        const today = fmt(new Date());
+        sEl.value = today;
+        eEl.value = today;
       } else {
         const now = new Date();
         const days = kind === "7d" ? 6 : 29;
@@ -2451,29 +2456,6 @@ function renderDashboard(){
         <input type="checkbox" id="fullShowHidden" ${_dashFilter.showHidden?'checked':''} onchange="applyFullFilter()"> 显示已隐藏
       </label>
     </div>
-  </div>`;
-
-  // 多维度统计分析面板
-  let srDone=scoped.filter(a=>countAnswers(a,'SR')>0).length;
-  let erDone=scoped.filter(a=>countAnswers(a,'ER')>0).length;
-  let barHtml=code=>{
-    return getDims(code).map(d=>{
-      let vals=scoped.map(a=>dimMean(a,d.id)).filter(v=>v!==null);
-      let avg=vals.length?(vals.reduce((s,v)=>s+v,0)/vals.length):null;
-      let pct=avg!==null?Math.min(100,avg*10):0;
-      let col=avg===null?'#cbd5e1':(avg>R.grade.significant_min?'var(--red-600)':(avg>=R.grade.watch_min?'var(--amber-600)':'var(--green-600)'));
-      return `<div style="margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${d.name}</span><b style="color:${col}">${avg!==null?avg.toFixed(1)+' 分':'—'}</b></div>
-        <div style="height:7px;background:#eef2f7;border-radius:999px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${col};border-radius:999px"></div></div>
-      </div>`;
-    }).join('');
-  };
-  h+=`<div class="card">
-    <h2>多维度统计分析（共 ${scoped.length} 份档案 · SR ${srDone} / ER ${erDone}）</h2>
-    ${scoped.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:8px">
-      <div><h3 style="font-size:13.5px;color:var(--blue-800);margin-bottom:8px">SR 感官调节 · 9 维度均分</h3>${barHtml('SR')}</div>
-      <div><h3 style="font-size:13.5px;color:var(--blue-800);margin-bottom:8px">ER 执行调节 · 4 维度均分</h3>${barHtml('ER')}</div>
-    </div>`:`<p style="color:var(--gray-400);font-size:13px">当前筛选区间暂无数据</p>`}
   </div>`;
 
   // 客户档案列表（含查看 / 隐藏 / 删除）

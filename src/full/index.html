@@ -169,29 +169,6 @@ function renderDashboard(){
     </div>
   </div>`;
 
-  // 多维度统计分析面板
-  let srDone=scoped.filter(a=>countAnswers(a,'SR')>0).length;
-  let erDone=scoped.filter(a=>countAnswers(a,'ER')>0).length;
-  let barHtml=code=>{
-    return getDims(code).map(d=>{
-      let vals=scoped.map(a=>dimMean(a,d.id)).filter(v=>v!==null);
-      let avg=vals.length?(vals.reduce((s,v)=>s+v,0)/vals.length):null;
-      let pct=avg!==null?Math.min(100,avg*10):0;
-      let col=avg===null?'#cbd5e1':(avg>R.grade.significant_min?'var(--red-600)':(avg>=R.grade.watch_min?'var(--amber-600)':'var(--green-600)'));
-      return `<div style="margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${d.name}</span><b style="color:${col}">${avg!==null?avg.toFixed(1)+' 分':'—'}</b></div>
-        <div style="height:7px;background:#eef2f7;border-radius:999px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${col};border-radius:999px"></div></div>
-      </div>`;
-    }).join('');
-  };
-  h+=`<div class="card">
-    <h2>多维度统计分析（共 ${scoped.length} 份档案 · SR ${srDone} / ER ${erDone}）</h2>
-    ${scoped.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:8px">
-      <div><h3 style="font-size:13.5px;color:var(--blue-800);margin-bottom:8px">SR 感官调节 · 9 维度均分</h3>${barHtml('SR')}</div>
-      <div><h3 style="font-size:13.5px;color:var(--blue-800);margin-bottom:8px">ER 执行调节 · 4 维度均分</h3>${barHtml('ER')}</div>
-    </div>`:`<p style="color:var(--gray-400);font-size:13px">当前筛选区间暂无数据</p>`}
-  </div>`;
-
   // 客户档案列表（含查看 / 隐藏 / 删除）
   h+='<div class="card"><h2>客户档案（'+scoped.length+'）</h2>';
   if(!scoped.length)h+='<p style="color:var(--gray-400);font-size:14px">暂无符合条件的档案</p>';
