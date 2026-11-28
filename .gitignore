@@ -2,3 +2,10 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+venv/
+.venv/
+.env
+data/
+*.db
+*.db-wal
+*.db-shm

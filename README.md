@@ -1,38 +1,26 @@
-# Tomatis 双问卷评估系统（精简版 + 完整版二合一）
+# Tomatis 双问卷评估系统（精简快筛 + SR/ER 深度评估）
 
-本仓库通过 GitHub Pages 静态托管 Tomatis 双问卷评估与筛查系统。**所有客户填写与评估数据仅保存在本地浏览器 `localStorage` 中，不上传至 GitHub 或任何第三方服务器。**
+支持**多账号云端自动同步模式**（FastAPI + SQLite，拟部署至 `https://assess.tomatischina.cn`），同时向下兼容纯静态离线单文件运行。
 
-## 线上访问入口（GitHub Pages）
+## 核心特性
 
-开启 GitHub Pages 后访问地址为 `https://mandel1984.github.io/TM-assessment/`：
+1. **多账号登录与数据隔离**：
+   - 管理员可新建、禁用/启用、重置所有老师账号密码，并查看全部账号名下的评估数据；
+   - 普通老师账号仅可见自己名下客户数据，拥有专属的双码屏保二维码（自动带 `&u=<登录名>`）；
+   - 进入任一管理后台需二次验证当前账号密码，防止客户在 iPad 现场填写时误入后台。
+2. **客户免登录扫码 → 自动提交入库（免回扫）**：
+   - 客户微信/相机扫描老师的专属二维码填写，提交后直接写入服务器并归入对应老师名下；
+   - 老师在 iPad 或电脑打开管理后台即可实时看到最新记录与评估报告。
+3. **离线兜底**：若脱离服务端直接双击 `index.html`，自动降级为纯本地离线 + 双向扫码模式。
 
-- **双入口主界面（训练师 / iPad 添加至主屏幕）**：`https://mandel1984.github.io/TM-assessment/`
-- **精简版客户扫码填写页（14 题快筛）**：`https://mandel1984.github.io/TM-assessment/?mode=lite&fill=1`
-- **完整版客户扫码填写页（SR 必答 + 可选 ER）**：`https://mandel1984.github.io/TM-assessment/?mode=full&fill=1`
+## 本地启动与测试
 
-## iPad 使用方法
-
-1. 在 iPad 上使用 **Safari** 打开主界面地址；
-2. 点击右上角分享按钮 → **添加到主屏幕**，即可像原生 App 一样全屏运行，并可直接调用摄像头扫描客户手机生成的「结果二维码」；
-3. 在主界面点击 **「生成 iPad 双码屏保海报」**，保存高清 PNG 设为 iPad 锁屏壁纸，客户微信/相机扫码即可直接填写。
-
-## 目录结构与迭代构建
-
-```text
-TM-assessment/
-├── index.html              # GitHub Pages 发布入口（由脚本自动生成的二合一单文件）
-├── .nojekyll               # 禁用 Jekyll 处理
-└── src/
-    ├── build_combined.py   # 构建脚本：将精简版、完整版与离线二维码库合并为 index.html
-    ├── lite/               # 精简版（14 题快速筛查）源码
-    ├── full/               # 完整版（SR + ER 全面发展评估）源码与依赖
-    └── qrlibs/             # 离线二维码编解码库（qrcode-generator / jsQR）
-```
-
-修改 `src/` 下任意源码后，在仓库根目录运行：
-
-```bash
+```powershell
+# 1. 重建前端单文件（修改 src/ 下源码后执行）
 python src/build_combined.py
+
+# 2. 启动本地多账号后端（默认初始管理员：admin / Admin2026!）
+.\venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8100
 ```
 
-重新生成 `index.html`，提交并 `git push` 后，GitHub Pages 约 1–2 分钟自动生效。
+浏览器访问 `http://127.0.0.1:8100/` 即可体验完整登录、账号管理、专属双码屏保与自动提交入库流程。

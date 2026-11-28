@@ -78,6 +78,7 @@ jszip_js = safe_js((PROTO_BASE / 'lib' / 'jszip.min.js').read_text(encoding='utf
 data_js = safe_js((PROTO_BASE / 'data.js').read_text(encoding='utf-8'))
 qrcode_js = safe_js((QRLIBS / 'qrcode.min.js').read_text(encoding='utf-8'))
 jsqr_js = safe_js((QRLIBS / 'jsQR.min.js').read_text(encoding='utf-8'))
+cloud_js = safe_js((ROOT / 'src' / 'cloud_bridge.js').read_text(encoding='utf-8'))
 
 # 2. Extract and transform Lite app (tomatis-campus-all-in-one.html)
 lite_raw = LITE_PATH.read_text(encoding='utf-8')
@@ -103,12 +104,17 @@ lite_body = lite_body.replace(
     '<div id="liteResultQrBox" style="display:none;margin-bottom:14px;"></div>\n        <div id="resultBanner" class="result-banner green">',
     1
 )
-# - Add "← 主页" and "📷 扫码接收" buttons in Lite admin header
+# - Add "← 主页" and "📷 扫码接收" buttons in Lite admin header, and wire Refresh to Cloud.refreshLiteAdmin
 lite_adm_target = '<div class="adm-actions">'
 assert lite_adm_target in lite_body, "Lite admin actions not found"
 lite_body = lite_body.replace(
     lite_adm_target,
     '<div class="adm-actions">\n        <button class="adm-btn adm-btn-light" onclick="Portal.showHome()">← 主页</button>\n        <button class="adm-btn adm-btn-teal" onclick="Portal.openScanner(\'lite\')">📷 扫码接收</button>',
+    1
+)
+lite_body = lite_body.replace(
+    'onclick="refreshAdminData()"',
+    'onclick="Cloud.refreshLiteAdmin()"',
     1
 )
 
@@ -171,10 +177,10 @@ full_script = re.search(r'<body>[\s\S]*?<script>([\s\S]*?)</script>', full_raw).
 
 full_css_scoped = scope_css(full_style, '#fullRoot')
 
-# Modify Full HTML nav to add "← 主页"
+# Modify Full HTML nav to add "← 主页" and "🔄 刷新"
 full_body = full_body.replace(
     '<nav class="nav"><h1>Tomatis 儿童发展评估</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="renderDashboard()">工作台</button></nav>',
-    '<nav class="nav"><button onclick="Portal.showHome()">← 主页</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Portal.openScanner(\'full\')">📷 扫码接收</button><button onclick="renderDashboard()">工作台</button></nav>',
+    '<nav class="nav"><button onclick="Portal.showHome()">← 主页</button><h1>深度评估后台</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="Cloud.refreshFullAdmin()">🔄 刷新</button><button onclick="Portal.openScanner(\'full\')">📷 扫码接收</button><button onclick="renderDashboard()">工作台</button></nav>',
     1
 )
 
@@ -196,10 +202,10 @@ new_full_dash = """h+='</div><div class="card">'
 assert old_full_dash in full_script, "Full dashboard target not found"
 full_script = full_script.replace(old_full_dash, new_full_dash, 1)
 
-# - Harden getArchives/saveArchives against restricted localStorage (e.g. Safari private mode)
+# - Harden getArchives/saveArchives against restricted localStorage and sync to Cloud
 full_script = full_script.replace(
     "function getArchives(){try{return JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch(e){return[]}}\nfunction saveArchives(a){localStorage.setItem(STORAGE,JSON.stringify(a))}",
-    "let _memArchives=null;\nfunction getArchives(){try{return JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch(e){return _memArchives||[]}}\nfunction saveArchives(a){_memArchives=a;try{localStorage.setItem(STORAGE,JSON.stringify(a))}catch(e){}}",
+    "let _memArchives=null;\nfunction getArchives(){try{return JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch(e){return _memArchives||[]}}\nfunction saveArchives(a){_memArchives=a;try{localStorage.setItem(STORAGE,JSON.stringify(a))}catch(e){}if(window.Cloud&&window.Cloud.onFullArchivesSaved){window.Cloud.onFullArchivesSaved(a);}}",
     1
 )
 
@@ -416,10 +422,30 @@ body.fill-mode .lite-hide-in-fill { display: none !important; }
 
 portal_html = """
 <!-- =========================================================
+     CLOUD LOGIN SCREEN (Only shown in Cloud Mode when logged out)
+     ========================================================= -->
+<div id="ptLoginRoot" style="display:none;min-height:100vh;background:linear-gradient(145deg,#0B274C 0%,#185FA5 52%,#007A87 100%);align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 16px 40px rgba(0,0,0,0.22);">
+    <h2 style="margin:0 0 18px;font-size:20px;color:#0C447C;text-align:center;">Tomatis 评估系统</h2>
+    <div class="pt-field">
+      <label>账号</label>
+      <input id="ptLoginUser" autocomplete="username" placeholder="请输入登录名" onkeydown="if(event.key==='Enter')document.getElementById('ptLoginPwd').focus()" />
+    </div>
+    <div class="pt-field">
+      <label>密码</label>
+      <input id="ptLoginPwd" type="password" autocomplete="current-password" placeholder="请输入密码" onkeydown="if(event.key==='Enter')Cloud.doLogin()" />
+    </div>
+    <div id="ptLoginErr" style="display:none;color:#DC2626;font-size:12.5px;margin-bottom:10px;"></div>
+    <button class="pt-btn pt-btn-primary pt-btn-block" style="padding:12px;" onclick="Cloud.doLogin()">登录</button>
+  </div>
+</div>
+
+<!-- =========================================================
      PORTAL HOME (DUAL-ENTRY LAUNCHER)
      ========================================================= -->
 <div id="portalRoot">
   <div class="pt-shell">
+    <div id="ptUserBar" style="display:none;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#fff;margin-bottom:14px;padding:8px 14px;background:rgba(255,255,255,0.14);border-radius:12px;"></div>
     <div id="ptJsWarn" style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;line-height:1.6;">
       <b>⚠️ 提示：当前预览器未启用脚本（常见于 iPad“文件”App 预览或微信直接点开）</b><br>
       此状态下只能看到界面、按钮无法点击。请改用：<b>① 电脑浏览器双击打开</b>；或 <b>② 部署为 https:// 网页链接后用 iPad Safari 打开（可添加到主屏幕当 App 用）</b>；或 <b>③ 使用支持本地运行 JS 的 iPad 应用（如 Documents / Koder）打开</b>。
@@ -566,6 +592,52 @@ portal_html = """
       <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Portal.confirmAdminAuth()">确认进入</button>
       <button class="pt-btn pt-btn-ghost" onclick="Portal.closeModal('ptAuthModal')">取消</button>
     </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 4: CHANGE PASSWORD MODAL
+     ========================================================= -->
+<div class="pt-modal-backdrop" id="ptChangePwdModal">
+  <div class="pt-modal" style="max-width:380px;">
+    <div class="pt-modal-head">
+      <h3>修改密码</h3>
+      <button class="pt-close" onclick="Portal.closeModal('ptChangePwdModal')">&times;</button>
+    </div>
+    <div class="pt-field"><label>原密码</label><input type="password" id="ptOldPwd" /></div>
+    <div class="pt-field"><label>新密码（至少 4 位）</label><input type="password" id="ptNewPwd" /></div>
+    <div class="pt-field"><label>确认新密码</label><input type="password" id="ptNewPwd2" onkeydown="if(event.key==='Enter')Cloud.submitChangePwd()" /></div>
+    <div id="ptChangePwdErr" style="display:none;color:#DC2626;font-size:12px;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Cloud.submitChangePwd()">保存</button>
+      <button class="pt-btn pt-btn-ghost" onclick="Portal.closeModal('ptChangePwdModal')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 5: ADMIN USER MANAGEMENT MODAL
+     ========================================================= -->
+<div class="pt-modal-backdrop" id="ptUsersModal">
+  <div class="pt-modal" style="max-width:620px;">
+    <div class="pt-modal-head">
+      <h3>👥 账号管理</h3>
+      <button class="pt-close" onclick="Portal.closeModal('ptUsersModal')">&times;</button>
+    </div>
+    <div style="background:#F8FAFC;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:#0C447C;margin-bottom:8px;">新增账号</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="ptNewUName" placeholder="登录名（字母/数字）" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;" />
+        <input id="ptNewDName" placeholder="显示姓名（如张老师）" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;" />
+        <input id="ptNewUPwd" type="password" placeholder="初始密码（至少4位）" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;" />
+        <select id="ptNewURole" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;">
+          <option value="staff">普通账号（老师）</option>
+          <option value="admin">管理员</option>
+        </select>
+      </div>
+      <button class="pt-btn pt-btn-primary pt-btn-block" style="padding:9px;font-size:13px;" onclick="Cloud.createUser()">+ 新增账号</button>
+    </div>
+    <div id="ptUsersList"></div>
   </div>
 </div>
 """
@@ -772,13 +844,26 @@ window.Portal = (function() {
     return arc;
   }
 
-  // ---- Render Lite Result QR Box ----
-  function renderLiteResultQr(rec) {
+  // ---- Render Lite Result QR Box (or Auto-Sync Cloud Confirmation) ----
+  async function renderLiteResultQr(rec) {
     const box = document.getElementById('liteResultQrBox');
     if (!box) return;
+    const isFill = window.PORTAL_FILL_MODE === 'lite';
+    if (window.Cloud && window.Cloud.isEnabled()) {
+      box.style.display = 'block';
+      box.innerHTML = `<div style="background:#fff;border:1.5px solid #007A87;border-radius:14px;padding:14px;text-align:center;color:#007A87;font-size:14px;font-weight:600;">正在同步数据至后台...</div>`;
+      const res = await window.Cloud.submitLiteRecord(rec);
+      if (res && res.ok) {
+        box.innerHTML = `
+          <div style="background:#ECFDF5;border:1.5px solid #10B981;border-radius:14px;padding:14px;text-align:center;">
+            <div style="font-size:15px;font-weight:700;color:#047857;">✅ 已自动提交至后台${res.ownerName ? '（' + res.ownerName + '）' : ''}</div>
+          </div>
+        `;
+        return;
+      }
+    }
     const code = encodeLiteRecord(rec);
     const dataUrl = makeQrDataUrl(code, 260, 'L');
-    const isFill = window.PORTAL_FILL_MODE === 'lite';
     box.style.display = 'block';
     box.innerHTML = `
       <div style="background:#fff;border:2px solid #007A87;border-radius:14px;padding:16px;text-align:center;box-shadow:0 4px 14px rgba(0,122,135,0.12);">
@@ -838,15 +923,28 @@ window.Portal = (function() {
     setTimeout(() => document.getElementById('ptAuthInput').focus(), 60);
   }
 
-  function confirmAdminAuth() {
+  async function confirmAdminAuth() {
     const val = (document.getElementById('ptAuthInput').value || '').trim();
-    if (val === FULL_ADMIN_PWD) {
+    let ok = false;
+    if (window.Cloud && window.Cloud.isEnabled() && window.Cloud.getUser()) {
+      try {
+        await window.Cloud.verifyCurrentPassword(val);
+        ok = true;
+      } catch (e) {
+        ok = false;
+      }
+    } else {
+      ok = (val === FULL_ADMIN_PWD);
+    }
+    if (ok) {
       closeModal('ptAuthModal');
       const target = pendingAdminTarget;
       pendingAdminTarget = null;
       if (target === 'lite') {
+        if (window.Cloud && window.Cloud.isEnabled()) await window.Cloud.syncLite();
         openLite('admin', true);
       } else if (target === 'full') {
+        if (window.Cloud && window.Cloud.isEnabled()) await window.Cloud.syncFull();
         openFull('dashboard', true);
       }
     } else {
@@ -893,20 +991,27 @@ window.Portal = (function() {
     if (!inp.value && window.location.href.startsWith('http')) {
       inp.value = window.location.href.split('?')[0].split('#')[0];
     }
+    const subInp = document.getElementById('ptPosterSub');
+    if (window.Cloud && window.Cloud.isEnabled() && subInp && subInp.value.includes('结果码')) {
+      subInp.value = '微信或相机扫码填写 · 完成后自动提交';
+    }
     document.getElementById('ptScreensaverModal').classList.add('open');
     drawPoster();
   }
 
   function drawPoster() {
     const rawUrl = (document.getElementById('ptPosterUrl').value || '').trim();
-    const base = rawUrl ? rawUrl.split('?')[0].split('#')[0] : 'https://你的域名/tomatis.html';
-    const liteUrl = base + '?mode=lite&fill=1';
-    const fullUrl = base + '?mode=full&fill=1';
+    const base = rawUrl ? rawUrl.split('?')[0].split('#')[0] : 'https://assess.tomatischina.cn/';
+    const cu = window.Cloud && window.Cloud.isEnabled() ? window.Cloud.getUser() : null;
+    const ownerSuffix = cu ? ('&u=' + encodeURIComponent(cu.username)) : '';
+    const liteUrl = base + '?mode=lite&fill=1' + ownerSuffix;
+    const fullUrl = base + '?mode=full&fill=1' + ownerSuffix;
     const title = (document.getElementById('ptPosterTitle').value || 'Tomatis 儿童发展评估').trim();
-    const sub = (document.getElementById('ptPosterSub').value || '微信或相机扫码填写 · 完成后向老师出示结果码').trim();
+    const sub = (document.getElementById('ptPosterSub').value || (cu ? '微信或相机扫码填写 · 完成后自动提交' : '微信或相机扫码填写')).trim();
 
     document.getElementById('ptPosterLinks').innerHTML =
-      `<div><b>精简版扫码链接：</b>${liteUrl}</div><div><b>完整版扫码链接：</b>${fullUrl}</div>`;
+      (cu ? `<div><b>当前归属账号：</b>${cu.display_name}（${cu.username}）</div>` : '')
+      + `<div><b>精简版扫码链接：</b>${liteUrl}</div><div><b>完整版扫码链接：</b>${fullUrl}</div>`;
 
     const canvas = document.getElementById('ptPosterCanvas');
     const ctx = canvas.getContext('2d');
@@ -998,13 +1103,13 @@ window.Portal = (function() {
 
       ctx.fillStyle = c.tagFg;
       ctx.font = 'bold 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText('提交后向老师出示结果二维码', c.x + cardW / 2, cardY + 860);
+      ctx.fillText(cu ? '填写完成后自动提交' : '提交后向老师出示结果二维码', c.x + cardW / 2, cardY + 860);
     });
 
     // Footer
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = '26px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('Tomatis 儿童发展与视听整合评估中心 · 离线本地安全存储', W / 2, H - 95);
+    ctx.fillText(cu ? ('Tomatis 评估中心 · ' + cu.display_name + '专属二维码') : 'Tomatis 儿童发展与视听整合评估中心', W / 2, H - 95);
   }
 
   function downloadPoster() {
@@ -1164,22 +1269,44 @@ window.Portal = (function() {
   }
 
   // ---- URL Router on Boot ----
-  function boot() {
+  async function boot() {
     const warn = document.getElementById('ptJsWarn');
     if (warn) warn.style.display = 'none';
     const params = new URLSearchParams(window.location.search);
     const mode = params.get('mode');
     const fill = params.get('fill');
+    const uParam = params.get('u');
+
+    const isCloud = window.Cloud ? await window.Cloud.detect() : false;
+    if (isCloud && uParam) window.Cloud.setOwnerParam(uParam);
+
+    // Public customer QR fill mode (no login required)
     if (mode === 'lite' && fill === '1') {
       window.PORTAL_FILL_MODE = 'lite';
       document.body.classList.add('fill-mode');
       openLite('audience');
-    } else if (mode === 'full' && fill === '1') {
+      return;
+    }
+    if (mode === 'full' && fill === '1') {
       window.PORTAL_FILL_MODE = 'full';
       document.body.classList.add('fill-mode');
       hideAllRoots();
       FullGuest.start('qr');
-    } else if (mode === 'lite') {
+      return;
+    }
+
+    // Cloud mode requires staff/admin login
+    if (isCloud) {
+      const me = await window.Cloud.fetchMe();
+      if (!me) {
+        window.Cloud.showLoginScreen();
+        return;
+      }
+      await window.Cloud.syncAll();
+      window.Cloud.renderUserBar();
+    }
+
+    if (mode === 'lite') {
       openLite(window.location.hash === '#admin' ? 'admin' : 'audience');
     } else if (mode === 'full') {
       openFull('dashboard');
@@ -1450,20 +1577,25 @@ window.FullGuest = (function() {
   function backToSR() { step = 'SR'; dimIdx = getDims('SR').length - 1; render(); }
 
   let lastSubmittedCode = '';
-  function submitAll() {
+  let lastCloudResult = null;
+  async function submitAll() {
     const srCnt = Object.keys(data.srAnswers).length;
     const erCnt = Object.keys(data.erAnswers).length;
     if (srCnt + erCnt === 0) { alert('请至少作答部分题目后再提交'); return; }
+    const code = Portal.encodeFullGuest(data);
+    const arc = Portal.decodeFullCode(code);
+    lastSubmittedCode = code;
+    lastCloudResult = null;
+
+    if (window.Cloud && window.Cloud.isEnabled()) {
+      lastCloudResult = await window.Cloud.submitFullArchive(arc);
+    }
+
     if (mode === 'local') {
-      const code = Portal.encodeFullGuest(data);
-      const arc = Portal.decodeFullCode(code);
       const arcs = getArchives();
       arcs.push(arc);
       saveArchives(arcs);
       Portal.updatePortalCounts();
-      lastSubmittedCode = code;
-    } else {
-      lastSubmittedCode = Portal.encodeFullGuest(data);
     }
     step = 'done';
     render();
@@ -1473,6 +1605,20 @@ window.FullGuest = (function() {
     const srCnt = Object.keys(data.srAnswers).length;
     const erCnt = Object.keys(data.erAnswers).length;
     if (mode === 'qr') {
+      if (lastCloudResult && lastCloudResult.ok) {
+        el.innerHTML = `<div class="fg-card" style="text-align:center;padding:34px 22px;">
+          <div style="font-size:44px;margin-bottom:10px;">✅</div>
+          <h2 style="border:none;text-align:center;color:#047857;">已提交成功</h2>
+          <p style="font-size:14.5px;color:#4B5563;margin:10px 0 22px;">
+            <b>${data.name}</b>（${data.age}岁）· SR ${srCnt} 题${erCnt ? ' + ER ' + erCnt + ' 题' : ''}<br><br>
+            数据已自动发送给${lastCloudResult.ownerName ? ' <b>' + lastCloudResult.ownerName + '</b>' : '老师'}，无需其他操作。
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px;max-width:340px;margin:0 auto;">
+            <button class="pt-btn pt-btn-ghost" onclick="FullGuest.start('qr')">填写下一位</button>
+          </div>
+        </div>`;
+        return;
+      }
       const qrUrl = Portal.makeQrDataUrl(lastSubmittedCode, 300, 'L');
       el.innerHTML = `<div class="fg-card" style="text-align:center;">
         <h2 style="border:none;text-align:center;color:#047857;">填写完成</h2>
@@ -1489,9 +1635,10 @@ window.FullGuest = (function() {
         </div>
       </div>`;
     } else {
+      const savedTxt = (lastCloudResult && lastCloudResult.ok) ? '已自动同步至后台' : '已保存至本机';
       el.innerHTML = `<div class="fg-card" style="text-align:center;padding:34px 22px;">
         <div style="font-size:44px;margin-bottom:10px;">✅</div>
-        <h2 style="border:none;text-align:center;color:#047857;">已保存至本机</h2>
+        <h2 style="border:none;text-align:center;color:#047857;">${savedTxt}</h2>
         <p style="font-size:14.5px;color:#4B5563;margin:10px 0 22px;">
           <b>${data.name}</b>（${data.age}岁）· SR ${srCnt} 题${erCnt ? ' + ER ' + erCnt + ' 题' : ''}<br><br>
           <b>请将 iPad 交还老师</b>
@@ -1568,6 +1715,11 @@ final_html = f"""<!DOCTYPE html>
 <script>
 /* ---- FULL APP SCRIPT ---- */
 {safe_js(full_script)}
+</script>
+
+<script>
+/* ---- CLOUD MULTI-USER BRIDGE ---- */
+{cloud_js}
 </script>
 
 <script>
