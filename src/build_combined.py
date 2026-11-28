@@ -103,10 +103,12 @@ lite_body = lite_body.replace(
     '<div id="liteResultQrBox" style="display:none;margin-bottom:14px;"></div>\n        <div id="resultBanner" class="result-banner green">',
     1
 )
-# - Add "📷 扫码接收" and "← 主页" buttons in Lite admin header
+# - Add "← 主页" and "📷 扫码接收" buttons in Lite admin header
+lite_adm_target = '<div class="adm-actions">'
+assert lite_adm_target in lite_body, "Lite admin actions not found"
 lite_body = lite_body.replace(
-    '<button class="adm-btn adm-btn-warn" onclick="exitAdmin()">← 返回家长问卷</button>',
-    '<button class="adm-btn adm-btn-light" onclick="Portal.showHome()">← 主页</button>\n        <button class="adm-btn adm-btn-teal" onclick="Portal.openScanner(\'lite\')">📷 扫码接收</button>\n        <button class="adm-btn adm-btn-warn" onclick="exitAdmin()">现场填写</button>',
+    lite_adm_target,
+    '<div class="adm-actions">\n        <button class="adm-btn adm-btn-light" onclick="Portal.showHome()">← 主页</button>\n        <button class="adm-btn adm-btn-teal" onclick="Portal.openScanner(\'lite\')">📷 扫码接收</button>',
     1
 )
 
@@ -545,6 +547,27 @@ portal_html = """
     </div>
   </div>
 </div>
+
+<!-- =========================================================
+     MODAL 3: UNIFIED ADMIN PASSWORD MODAL (LITE + FULL)
+     ========================================================= -->
+<div class="pt-modal-backdrop" id="ptAuthModal">
+  <div class="pt-modal" style="max-width:360px;">
+    <div class="pt-modal-head">
+      <h3 id="ptAuthTitle">进入管理后台</h3>
+      <button class="pt-close" onclick="Portal.closeModal('ptAuthModal')">&times;</button>
+    </div>
+    <div class="pt-field">
+      <label>请输入管理密码</label>
+      <input type="password" id="ptAuthInput" placeholder="密码" onkeydown="if(event.key==='Enter')Portal.confirmAdminAuth()" />
+      <div id="ptAuthErr" style="display:none;color:#DC2626;font-size:12px;margin-top:6px;">密码不正确，请重试</div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="pt-btn pt-btn-primary" style="flex:1;" onclick="Portal.confirmAdminAuth()">确认进入</button>
+      <button class="pt-btn pt-btn-ghost" onclick="Portal.closeModal('ptAuthModal')">取消</button>
+    </div>
+  </div>
+</div>
 """
 
 portal_js = r"""
@@ -805,11 +828,42 @@ window.Portal = (function() {
     window.scrollTo({ top: 0 });
   }
 
-  function openLite(sub) {
+  let pendingAdminTarget = null;
+  function requestAdminAuth(target) {
+    pendingAdminTarget = target;
+    document.getElementById('ptAuthTitle').textContent = target === 'lite' ? '精简快筛 · 管理后台' : '深度评估 · 管理后台';
+    document.getElementById('ptAuthInput').value = '';
+    document.getElementById('ptAuthErr').style.display = 'none';
+    document.getElementById('ptAuthModal').classList.add('open');
+    setTimeout(() => document.getElementById('ptAuthInput').focus(), 60);
+  }
+
+  function confirmAdminAuth() {
+    const val = (document.getElementById('ptAuthInput').value || '').trim();
+    if (val === FULL_ADMIN_PWD) {
+      closeModal('ptAuthModal');
+      const target = pendingAdminTarget;
+      pendingAdminTarget = null;
+      if (target === 'lite') {
+        openLite('admin', true);
+      } else if (target === 'full') {
+        openFull('dashboard', true);
+      }
+    } else {
+      document.getElementById('ptAuthErr').style.display = 'block';
+      document.getElementById('ptAuthInput').select();
+    }
+  }
+
+  function openLite(sub, skipAuth) {
+    if (sub === 'admin' && !skipAuth) {
+      requestAdminAuth('lite');
+      return;
+    }
     hideAllRoots();
     document.getElementById('liteRoot').style.display = 'block';
     if (sub === 'admin') {
-      openAuthModal();
+      enterAdmin();
     } else {
       document.getElementById('adminApp').style.display = 'none';
       document.getElementById('audienceApp').style.display = 'flex';
@@ -818,7 +872,11 @@ window.Portal = (function() {
     window.scrollTo({ top: 0 });
   }
 
-  function openFull(sub) {
+  function openFull(sub, skipAuth) {
+    if (sub !== 'guest' && !skipAuth) {
+      requestAdminAuth('full');
+      return;
+    }
     hideAllRoots();
     if (sub === 'guest') {
       FullGuest.start('local');
@@ -1078,7 +1136,7 @@ window.Portal = (function() {
         closeScanner();
         updatePortalCounts();
         if (confirm(`✅ 已成功接收【精简版】快筛记录！\n家长：${rec.parentName || '未填'}（${rec.grade}）\n综合均分：${rec.overall}/10\n\n是否立即进入精简版后台查看？`)) {
-          openLite('admin');
+          openLite('admin', true);
         } else if (document.getElementById('adminApp').style.display === 'block') {
           refreshAdminData();
         }
@@ -1142,6 +1200,8 @@ window.Portal = (function() {
     showHome,
     openLite,
     openFull,
+    requestAdminAuth,
+    confirmAdminAuth,
     openScreensaverModal,
     drawPoster,
     downloadPoster,
@@ -1187,7 +1247,7 @@ window.FullGuest = (function() {
     document.getElementById('fullGuestRoot').style.display = 'block';
     document.getElementById('fgNavTitle').textContent = 'SR + ER 深度评估';
     document.getElementById('fgNavRight').innerHTML = mode === 'local'
-      ? '<button class="pt-mini-back" onclick="FullGuest.exitToAdmin()">🔒 返回后台</button>'
+      ? '<button class="pt-mini-back" onclick="Portal.showHome()">← 主页</button>'
       : '';
     render();
   }
@@ -1437,7 +1497,7 @@ window.FullGuest = (function() {
           <b>请将 iPad 交还老师</b>
         </p>
         <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">
-          <button class="pt-btn pt-btn-primary" onclick="FullGuest.exitToAdmin()">🔒 返回后台</button>
+          <button class="pt-btn pt-btn-primary" onclick="Portal.showHome()">← 返回主页</button>
           <button class="pt-btn pt-btn-ghost" onclick="FullGuest.start('local')">填写下一位</button>
         </div>
       </div>`;
