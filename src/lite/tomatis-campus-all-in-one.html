@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>学龄期儿童听觉效能与视听整合快速筛查 | 高校教职工专场</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --teal: #007A87;
+      --teal-light: #E6F4F5;
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #10B981;
+      --green-bg: #ECFDF5;
+      --yellow: #F59E0B;
+      --yellow-bg: #FFFBEB;
+      --red: #EF4444;
+      --red-bg: #FEF2F2;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* =========================================================
+       AUDIENCE VIEW (Mobile / Tablet First)
+       ========================================================= */
+    #audienceApp {
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, #24487A 100%);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(27, 54, 93, 0.15);
+      user-select: none;
+    }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: default;
+    }
+
+    .progress-wrap {
+      background: #fff;
+      padding: 10px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 50px;
+      z-index: 15;
+      display: none;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-meta strong { color: var(--teal); }
+    .progress-track {
+      height: 6px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), #10B981);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .page {
+      padding: 16px;
+      flex: 1;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .page.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(229, 231, 235, 0.7);
+    }
+
+    .hero-card {
+      background: linear-gradient(160deg, #1B365D 0%, #0F4C5C 100%);
+      color: #fff;
+      border: none;
+      padding: 26px 20px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 11px;
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 10px;
+    }
+    .hero-desc {
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.88);
+      margin: 0;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .feature-item {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .feature-item .ico { font-size: 18px; display: block; margin-bottom: 4px; }
+
+    .notice-box {
+      background: var(--teal-light);
+      border-left: 4px solid var(--teal);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #134E4A;
+      margin-bottom: 16px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 7px;
+      color: var(--navy);
+    }
+    .req { color: var(--red); margin-left: 3px; }
+    .input-text {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #FAFAFA;
+    }
+    .input-text:focus {
+      border-color: var(--teal);
+      background: #fff;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      padding: 8px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .chip.selected {
+      border-color: var(--teal);
+      background: var(--teal-light);
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .dim-header { margin-bottom: 12px; }
+    .dim-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 3px;
+    }
+    .dim-sub { font-size: 12.5px; color: var(--muted); margin: 0; }
+    .q-item {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .q-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .q-text {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .scale-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 9px;
+      padding: 9px 2px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .scale-btn span {
+      display: block;
+      font-size: 10px;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+    .scale-btn.active {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 122, 135, 0.25);
+    }
+
+    .check-list { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .check-item.active {
+      border-color: var(--teal);
+      background: var(--teal-light);
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 8px; margin-bottom: 24px; }
+    .btn {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 122, 135, 0.25);
+    }
+    .btn-secondary { background: #E5E7EB; color: var(--text); flex: 0.45; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--teal); color: var(--teal); }
+
+    .result-banner {
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .result-banner.green { background: var(--green-bg); border: 1.5px solid #A7F3D0; }
+    .result-banner.yellow { background: var(--yellow-bg); border: 1.5px solid #FDE68A; }
+    .result-banner.red { background: var(--red-bg); border: 1.5px solid #FECACA; }
+    .status-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .green .status-pill { background: var(--green); color: #fff; }
+    .yellow .status-pill { background: var(--yellow); color: #fff; }
+    .red .status-pill { background: var(--red); color: #fff; }
+    .result-headline { font-size: 16px; font-weight: 700; color: var(--navy); margin: 4px 0 6px; }
+    .result-sub { font-size: 13px; color: var(--text); margin: 0; }
+    .radar-wrap { display: flex; justify-content: center; padding: 6px 0; }
+
+    .dim-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .dim-score-row:last-child { border-bottom: none; }
+    .dim-score-name { font-size: 13.5px; font-weight: 600; color: var(--navy); }
+    .dim-score-desc { font-size: 11.5px; color: var(--muted); }
+    .dim-score-val {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-green { background: var(--green-bg); color: #065F46; }
+    .tag-yellow { background: var(--yellow-bg); color: #92400E; }
+    .tag-red { background: var(--red-bg); color: #991B1B; }
+
+    .booking-card {
+      border: 2px solid var(--teal);
+      background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%);
+    }
+    .booking-title { font-size: 15.5px; font-weight: 700; color: var(--navy); margin: 0 0 6px; }
+    .booking-list { margin: 8px 0 14px; padding-left: 18px; font-size: 13px; color: var(--text); }
+    .booking-list li { margin-bottom: 4px; }
+
+    /* =========================================================
+       ADMIN VIEW (Desktop / Tablet Console)
+       ========================================================= */
+    #adminApp { display: none; min-height: 100vh; background: #F1F5F9; }
+    .adm-header {
+      background: linear-gradient(135deg, var(--navy) 0%, #24487A 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(27, 54, 93, 0.15);
+    }
+    .adm-header-left h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .adm-header-left p { margin: 2px 0 0; font-size: 12px; opacity: 0.82; }
+    .adm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .adm-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .adm-btn:hover { opacity: 0.9; }
+    .adm-btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .adm-btn-teal { background: var(--teal); color: #fff; }
+    .adm-btn-navy { background: var(--navy); color: #fff; }
+    .adm-btn-warn { background: #F59E0B; color: #fff; }
+    .adm-btn-outline { background: #fff; color: var(--navy); border: 1px solid #CBD5E1; }
+
+    .adm-container { max-width: 1400px; margin: 0 auto; padding: 18px 24px 32px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-label { font-size: 12.5px; color: #64748B; font-weight: 600; }
+    .kpi-val { font-size: 28px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .kpi-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+    .summary-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .adm-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    .adm-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .concern-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .concern-tag { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; }
+    .concern-tag strong { color: var(--teal); margin-left: 4px; }
+
+    .workspace { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 16px; align-items: start; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      border: 1px solid #CBD5E1;
+      background: #fff;
+      cursor: pointer;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .filter-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--teal); }
+
+    .record-list { max-height: 640px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .record-item {
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+    }
+    .record-item:hover { border-color: #94A3B8; }
+    .record-item.selected { border-color: var(--teal); background: #F0FDFA; box-shadow: 0 2px 8px rgba(0, 122, 135, 0.12); }
+    .rec-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .rec-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .rec-sub { font-size: 12px; color: #64748B; }
+    .rec-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; }
+
+    .badge { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .badge-green { background: var(--green-bg); color: #065F46; }
+    .badge-yellow { background: var(--yellow-bg); color: #92400E; }
+    .badge-red { background: var(--red-bg); color: #991B1B; }
+
+    .detail-panel { position: sticky; top: 16px; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #64748B; font-size: 14px; }
+    .report-banner {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .report-banner.green { background: var(--green-bg); border: 1px solid #A7F3D0; }
+    .report-banner.yellow { background: var(--yellow-bg); border: 1px solid #FDE68A; }
+    .report-banner.red { background: var(--red-bg); border: 1px solid #FECACA; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+      background: #F8FAFC;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .info-grid span { color: #64748B; }
+    .detail-body-grid { display: grid; grid-template-columns: 230px 1fr; gap: 14px; align-items: center; margin-bottom: 14px; }
+    .dim-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed #E2E8F0; font-size: 12.5px; }
+    .dim-row:last-child { border-bottom: none; }
+    .safety-alert { background: #FEF2F2; border-left: 4px solid var(--red); padding: 10px 12px; border-radius: 6px; font-size: 12.5px; color: #991B1B; margin-bottom: 12px; }
+
+    .raw-answers { margin-top: 12px; border-top: 1px solid #E2E8F0; padding-top: 10px; }
+    .raw-answers summary { font-size: 12.5px; font-weight: 600; color: var(--teal); cursor: pointer; }
+    .raw-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; margin-top: 8px; font-size: 12px; color: #64748B; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-grid, .workspace, .detail-body-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      #audienceApp, .adm-header, .kpi-grid, .summary-grid, .list-panel, .no-print { display: none !important; }
+      #adminApp { display: block !important; background: #fff !important; }
+      .workspace { display: block; }
+      .adm-card { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       1. AUDIENCE VIEW (Default)
+       ========================================================= -->
+  <div id="audienceApp">
+    <div class="app-shell">
+      <div class="topbar">
+        <div class="topbar-title" id="secretTitle" onclick="handleSecretTap()">Tomatis 视听整合快筛 · 高校专场</div>
+        <div style="font-size:11.5px;opacity:0.85;">现场快速测评</div>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-meta">
+          <span id="progressLabel">基础信息</span>
+          <strong id="progressPct">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Page 0: Cover -->
+      <div class="page active" id="page-cover">
+        <div class="card hero-card">
+          <div class="hero-tag">高校教职工子女学业发展公益筛查</div>
+          <h1 class="hero-title">学龄期儿童听觉效能与视听整合快速筛查</h1>
+          <p class="hero-desc">
+            聚焦“听得见却学不进”、读写跳行、写作业磨蹭与情绪易怒，从听觉神经科学与视听协同视角，3 分钟定位孩子的学业底层卡点。
+          </p>
+          <div class="feature-grid">
+            <div class="feature-item"><span class="ico">⏱</span>约 3 分钟</div>
+            <div class="feature-item"><span class="ico">📊</span>即时雷达图</div>
+            <div class="feature-item"><span class="ico">🎯</span>精准分流</div>
+          </div>
+        </div>
+
+        <div class="notice-box">
+          <strong>评估说明：</strong>本快筛依据 Tomatis 现代听觉加工与视听整合评估框架设计，仅用于教育发展与功能支持参考，不作为临床医疗诊断。所有数据仅用于本场公益指导与深度测评沟通。
+        </div>
+
+        <div class="card">
+          <div class="dim-title" style="font-size:14.5px;margin-bottom:8px;">您将获得：</div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--muted);">
+            <li>孩子在<strong>听觉专注、视听读写、情绪稳态、协调执行</strong> 4 大维度的即时能力画像；</li>
+            <li>基于红/黄/绿三色预警的个性化家庭支持建议；</li>
+            <li>黄/红灯预警家庭可凭报告结果，与主办方工作人员沟通预约<strong>教职工专享 45 分钟线下深度测评</strong>。</li>
+          </ul>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="goStep(1)">开始 3 分钟快速测评</button>
+        </div>
+      </div>
+
+      <!-- Page 1: Basic Info -->
+      <div class="page" id="page-info">
+        <div class="card">
+          <div class="dim-header">
+            <h2 class="dim-title">基本信息登记</h2>
+            <p class="dim-sub">仅用于生成专属报告及后续人工沟通</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">家长姓名 / 称呼（选填）</label>
+            <input type="text" class="input-text" id="parentName" placeholder="例如：张老师" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">所属院系 / 部门（选填）</label>
+            <input type="text" class="input-text" id="department" placeholder="例如：计算机学院 / 校医院" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">联系手机号<span class="req">*</span></label>
+            <input type="tel" class="input-text" id="phone" maxlength="11" placeholder="用于接收评估建议与后续沟通" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">孩子当前年级<span class="req">*</span></label>
+            <div class="chip-group" id="gradeChips">
+              <div class="chip" onclick="selectChip('gradeChips', this)">小学 1–2 年级</div>
+              <div class="chip" onclick="selectChip('gradeChips', this)">小学 3–4 年级</div>
+              <div class="chip" onclick="selectChip('gradeChips', this)">小学 5–6 年级</div>
+              <div class="chip" onclick="selectChip('gradeChips', this)">初中阶段</div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">当前最困扰的 1 项学业表现<span class="req">*</span></label>
+            <div class="chip-group" id="concernChips">
+              <div class="chip" onclick="selectChip('concernChips', this)">课堂走神 / 听漏指令</div>
+              <div class="chip" onclick="selectChip('concernChips', this)">阅读跳行 / 抄写慢</div>
+              <div class="chip" onclick="selectChip('concernChips', this)">写作业拖延 / 易发脾气</div>
+              <div class="chip" onclick="selectChip('concernChips', this)">语言表达 / 英语听记</div>
+              <div class="chip" onclick="selectChip('concernChips', this)">其它</div>
+            </div>
+            <div id="otherConcernWrap" style="display:none;margin-top:10px;">
+              <input type="text" class="input-text" id="otherConcernInput" placeholder="请手动填写您最关心的学业或发展问题..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goStep(0)">返回</button>
+          <button class="btn btn-primary" onclick="validateInfoAndNext()">下一步：进入测评</button>
+        </div>
+      </div>
+
+      <!-- Page 2..5: Quiz -->
+      <div class="page" id="page-quiz">
+        <div class="card" id="quizContainer"></div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="prevQuizPage()">上一页</button>
+          <button class="btn btn-primary" id="quizNextBtn" onclick="nextQuizPage()">下一页</button>
+        </div>
+      </div>
+
+      <!-- Page 6: Result -->
+      <div class="page" id="page-result">
+        <div id="resultBanner" class="result-banner green">
+          <div class="status-pill" id="statusPill">🟢 绿灯 · 发展良好</div>
+          <div class="result-headline" id="resultHeadline">视听整合与听觉加工处于良好区间</div>
+          <p class="result-sub" id="resultSub"></p>
+        </div>
+
+        <div class="card">
+          <div class="dim-title" style="font-size:15px;margin-bottom:4px;">四维视听效能雷达图（数值越高表示困难越突出）</div>
+          <div class="dim-sub" style="margin-bottom:8px;">绿区 0–3.0（良好） | 黄区 3.1–6.0（需关注） | 红区 6.1–10（显著困难）</div>
+          <div class="radar-wrap" id="radarWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="dim-title" style="font-size:15px;margin-bottom:8px;">各维度详细筛查结果</div>
+          <div id="dimBreakdown"></div>
+        </div>
+
+        <div class="card booking-card" id="actionCard"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="copyReportSummary()">复制报告摘要</button>
+          <button class="btn btn-secondary" onclick="resetApp()" style="flex:0.65;">完成 / 下一位测评</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. ADMIN VIEW (Unlocked via 5 taps on title or #admin + password 2026)
+       ========================================================= -->
+  <div id="adminApp">
+    <div class="adm-header">
+      <div class="adm-header-left">
+        <h1>Tomatis 视听整合快筛 · 主办方汇总后台</h1>
+        <p id="sourceStatus">当前数据源：本机浏览器缓存（与家长问卷页同源实时同步）</p>
+      </div>
+      <div class="adm-actions">
+        <button class="adm-btn adm-btn-warn" onclick="exitAdmin()">← 返回家长问卷</button>
+        <button class="adm-btn adm-btn-light" onclick="openModal('apiModal')">⚙ 后端接口</button>
+        <button class="adm-btn adm-btn-light" onclick="openModal('qrModal')">📱 二维码</button>
+        <button class="adm-btn adm-btn-light" onclick="loadDemoData()">🧪 载入演示数据</button>
+        <button class="adm-btn adm-btn-light" onclick="refreshAdminData()">🔄 刷新</button>
+        <button class="adm-btn adm-btn-light" onclick="exportBackupJSON()">💾 导出备份</button>
+        <button class="adm-btn adm-btn-light" onclick="document.getElementById('importBackupInput').click()">📂 导入恢复</button>
+        <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none;" onchange="handleImportBackup(event)" />
+        <button class="adm-btn adm-btn-teal" onclick="exportCSV()">📥 导出 CSV</button>
+      </div>
+    </div>
+
+    <div class="adm-container">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div><div class="kpi-label">累计快筛人数</div><div class="kpi-val" id="kpiTotal">0</div></div>
+          <span class="kpi-pill" style="background:#E2E8F0;color:var(--navy);">全场总计</span>
+        </div>
+        <div class="kpi-card">
+          <div><div class="kpi-label">🔴 红灯（重点预警）</div><div class="kpi-val" style="color:var(--red);" id="kpiRed">0</div></div>
+          <span class="kpi-pill badge-red" id="kpiRedPct">0%</span>
+        </div>
+        <div class="kpi-card">
+          <div><div class="kpi-label">🟡 黄灯（建议关注）</div><div class="kpi-val" style="color:var(--yellow);" id="kpiYellow">0</div></div>
+          <span class="kpi-pill badge-yellow" id="kpiYellowPct">0%</span>
+        </div>
+        <div class="kpi-card">
+          <div><div class="kpi-label">🟢 绿灯（发展良好）</div><div class="kpi-val" style="color:var(--green);" id="kpiGreen">0</div></div>
+          <span class="kpi-pill badge-green" id="kpiGreenPct">0%</span>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="adm-card">
+          <div class="adm-card-title">
+            <span>全场四维平均困难指数（0–10 分）</span>
+            <span style="font-size:12px;color:#64748B;font-weight:400;">用于主讲人现场趋势点评</span>
+          </div>
+          <div id="dimAvgBars"></div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-title">
+            <span>家长首要学业困扰分布</span>
+            <span style="font-size:12px;color:#64748B;font-weight:400;">高频痛点统计</span>
+          </div>
+          <div class="concern-tags" id="concernStats"></div>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="adm-card list-panel">
+          <div class="adm-card-title">
+            <span>问卷汇总清单（<span id="listCount">0</span> 条）</span>
+            <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:11.5px;" onclick="clearLocal()">清空本地记录</button>
+          </div>
+          <div class="filter-bar" id="filterBar">
+            <div class="filter-chip active" onclick="setFilter('all', this)">全部</div>
+            <div class="filter-chip" onclick="setFilter('red', this)">🔴 红灯预警</div>
+            <div class="filter-chip" onclick="setFilter('yellow', this)">🟡 黄灯关注</div>
+            <div class="filter-chip" onclick="setFilter('green', this)">🟢 绿灯良好</div>
+          </div>
+          <input type="text" class="search-input" id="searchInput" placeholder="搜索家长姓名、手机号、院系、年级或困扰..." oninput="renderAdminList()" />
+          <div class="record-list" id="recordList"></div>
+        </div>
+
+        <div class="adm-card detail-panel" id="detailPanel">
+          <div class="empty-state">
+            👈 请在左侧清单中点击任意一条记录，查看该受测儿童的<strong>完整个人评估报告</strong>。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="adm-card-title" style="margin-bottom:10px;">
+        <span>🔒 主办方后台验证</span>
+        <button class="adm-btn adm-btn-outline" style="padding:3px 9px;" onclick="closeModal('authModal')">×</button>
+      </div>
+      <p style="font-size:12.5px;color:#64748B;margin:0 0 10px;">请输入主办方解锁口令以查看汇总数据与个体报告：</p>
+      <input type="password" class="search-input" id="adminPwdInput" placeholder="请输入后台密码" onkeydown="if(event.key==='Enter') verifyAdminPwd()" />
+      <div id="pwdError" style="color:var(--red);font-size:12px;margin:-6px 0 10px;display:none;">密码不正确，请重新输入。</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="adm-btn adm-btn-outline" onclick="closeModal('authModal')">取消</button>
+        <button class="adm-btn adm-btn-navy" onclick="verifyAdminPwd()">解锁进入后台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Config Modal -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-box">
+      <div class="adm-card-title" style="margin-bottom:10px;">
+        <span>后端汇总接口设置（可选）</span>
+        <button class="adm-btn adm-btn-outline" style="padding:3px 9px;" onclick="closeModal('apiModal')">×</button>
+      </div>
+      <p style="font-size:12.5px;color:#64748B;margin:0 0 10px;">
+        单台平板/电脑离线使用时无需填写；若已部署多设备汇总后端，请填入 GET 记录拉取地址：
+      </p>
+      <input type="text" class="search-input" id="apiFetchInput" placeholder="例如：https://your-domain.com/api/records" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="adm-btn adm-btn-outline" onclick="closeModal('apiModal')">取消</button>
+        <button class="adm-btn adm-btn-navy" onclick="saveApiConfig()">保存并刷新</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-box">
+      <div class="adm-card-title" style="margin-bottom:10px;">
+        <span>生成现场扫码二维码</span>
+        <button class="adm-btn adm-btn-outline" style="padding:3px 9px;" onclick="closeModal('qrModal')">×</button>
+      </div>
+      <p style="font-size:12.5px;color:#64748B;margin:0 0 8px;">输入本网页部署后的线上或局域网链接：</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input type="text" class="search-input" id="qrUrlInput" style="margin-bottom:0;" placeholder="https://your-domain.com/tomatis-campus-all-in-one.html" />
+        <button class="adm-btn adm-btn-teal" style="white-space:nowrap;" onclick="generateQR()">生成</button>
+      </div>
+      <div id="qrBox" style="text-align:center;background:#F8FAFC;padding:16px;border-radius:10px;border:1px dashed #CBD5E1;">
+        <span style="font-size:12px;color:#64748B;">输入链接后点击生成，可右键保存二维码或直接投屏</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "2026";
+    const STORAGE_KEY = "tomatis_campus_screening_records_v1";
+    const API_CFG_KEY = "tomatis_campus_api_fetch_url";
+    const API_SUBMIT_URL = new URLSearchParams(window.location.search).get("api") || "";
+
+    const SCALE_OPTS = [
+      { label: "从不", val: 0 },
+      { label: "偶尔", val: 2.5 },
+      { label: "有时", val: 5 },
+      { label: "经常", val: 7.5 },
+      { label: "总是", val: 10 }
+    ];
+
+    const DIMENSIONS = [
+      {
+        key: "auditory",
+        name: "A. 听觉专注与抗干扰",
+        short: "听觉专注",
+        zone: "Z2 / Z3",
+        sub: "请根据孩子近 1 个月的课堂与居家表现选择频率",
+        questions: [
+          { id: "Q1", text: "1. 叫孩子名字或交代事情时，常常“没听见”或需要重复好几遍才反应。" },
+          { id: "Q2", text: "2. 周围稍微有点声音（如翻书、窗外车声、家人说话），写作业就会被打断。" },
+          { id: "Q3", text: "3. 连续听老师讲课或听一段话后，容易出现“眼神放空/听觉疲劳”，漏掉后面内容。" },
+          { id: "Q4", text: "4. 一次性交代 2–3 件事（如先洗手再拿作业本），经常漏做或记混顺序。" }
+        ]
+      },
+      {
+        key: "audiovisual",
+        name: "B. 视听整合与读写效率",
+        short: "视听读写",
+        zone: "Z1 + Z2",
+        sub: "评估前庭眼动追踪与语音-字形同步能力",
+        questions: [
+          { id: "Q5", text: "5. 朗读或看书时容易跳行、漏字、串行，或者需要用手指指着读。" },
+          { id: "Q6", text: "6. 抄写黑板或照着书本抄写时速度慢，经常看一眼抄一笔，且容易抄错或漏笔画。" },
+          { id: "Q7", text: "7. 听写词语或学习英语发音时，常出现“音和字对不上”、记不住读音规律。" },
+          { id: "Q8", text: "8. 写字时常伴随身体扭动、趴桌、歪头，或坐不了 15 分钟就喊累。" }
+        ]
+      },
+      {
+        key: "emotion",
+        name: "C. 听觉敏感与情绪调节",
+        short: "情绪稳态",
+        zone: "Z1 / Z3保护",
+        sub: "排查听觉防御、感官过载及神经调节状态",
+        questions: [
+          { id: "Q9", text: "9. 对某些声音特别敏感或排斥（如吹风机、吸尘器、吵闹教室、尖锐声），会捂耳朵或烦躁。" },
+          { id: "Q10", text: "10. 写作业遇到一点小困难就容易情绪崩溃、发脾气、摔笔或大喊大叫。" },
+          { id: "Q11", text: "11. 说话音量控制不好（经常突然很大声，或者声音细弱含糊不清）。" },
+          { id: "Q12", text: "12. 睡眠质量欠佳（入睡难、易醒、磨牙或早晨极难唤醒）。" }
+        ]
+      },
+      {
+        key: "coord",
+        name: "D. 身体协调与执行节奏",
+        short: "协调执行",
+        zone: "Z1基底",
+        sub: "评估前庭运动基底与时间执行节奏，并确认安全红线",
+        questions: [
+          { id: "Q13", text: "13. 做事磨蹭拖延、缺乏时间感，明明会做的题也要拖很久才动笔。" },
+          { id: "Q14", text: "14. 跳绳、接球、平衡木等大肌肉协调运动比同龄人略显笨拙，或精细动作（系鞋带、用剪刀）较慢。" }
+        ],
+        hasSafety: true
+      }
+    ];
+
+    const SAFETY_ITEMS = [
+      "中耳炎反复发作史",
+      "既往听力筛查异常史",
+      "神经系统 / 抽搐病史",
+      "耳鸣或经常头晕"
+    ];
+
+    const QUESTION_TITLES = {
+      Q1: "叫名字/交代事情没听见",
+      Q2: "周围有声响就打断作业",
+      Q3: "连续听讲易眼神放空/疲劳",
+      Q4: "多步指令漏做或记混",
+      Q5: "朗读/看书跳行漏字",
+      Q6: "抄写慢/看一眼抄一笔",
+      Q7: "听写/英语音字对不上",
+      Q8: "写字扭动趴桌/易累",
+      Q9: "对特定声音敏感排斥",
+      Q10: "遇困难易情绪崩溃发脾气",
+      Q11: "说话音量控制不好",
+      Q12: "睡眠质量欠佳",
+      Q13: "做事磨蹭/缺乏时间感",
+      Q14: "大肌肉/精细动作协调较慢"
+    };
+
+    /* ----------------- Secret Admin Entry ----------------- */
+    let tapCount = 0;
+    let tapTimer = null;
+
+    function handleSecretTap() {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2200);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openAuthModal();
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("adminPwdInput").value = "";
+      document.getElementById("pwdError").style.display = "none";
+      openModal("authModal");
+      setTimeout(() => document.getElementById("adminPwdInput").focus(), 60);
+    }
+
+    function verifyAdminPwd() {
+      const val = document.getElementById("adminPwdInput").value.trim();
+      if (val === ADMIN_PASSWORD) {
+        closeModal("authModal");
+        enterAdmin();
+      } else {
+        document.getElementById("pwdError").style.display = "block";
+        document.getElementById("adminPwdInput").select();
+      }
+    }
+
+    function enterAdmin() {
+      document.getElementById("audienceApp").style.display = "none";
+      document.getElementById("adminApp").style.display = "block";
+      refreshAdminData();
+      window.scrollTo({ top: 0 });
+    }
+
+    function exitAdmin() {
+      document.getElementById("adminApp").style.display = "none";
+      document.getElementById("audienceApp").style.display = "flex";
+      if (window.location.hash === "#admin") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      resetApp();
+    }
+
+    function openModal(id) {
+      if (id === "apiModal") {
+        document.getElementById("apiFetchInput").value = localStorage.getItem(API_CFG_KEY) || "";
+      }
+      if (id === "qrModal" && window.location.href.startsWith("http")) {
+        document.getElementById("qrUrlInput").value = window.location.href.split("#")[0];
+      }
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    /* ----------------- Audience Questionnaire Logic ----------------- */
+    let state = {
+      step: 0,
+      quizIdx: 0,
+      info: { parentName: "", department: "", phone: "", grade: "", concern: "" },
+      answers: {},
+      safety: []
+    };
+
+    function goStep(stepNum) {
+      state.step = stepNum;
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      const progressWrap = document.getElementById("progressWrap");
+
+      if (stepNum === 0) {
+        document.getElementById("page-cover").classList.add("active");
+        progressWrap.style.display = "none";
+      } else if (stepNum === 1) {
+        document.getElementById("page-info").classList.add("active");
+        progressWrap.style.display = "block";
+        updateProgress("步骤 1/5 · 基本信息", 15);
+      } else if (stepNum >= 2 && stepNum <= 5) {
+        state.quizIdx = stepNum - 2;
+        renderQuizPage();
+        document.getElementById("page-quiz").classList.add("active");
+        progressWrap.style.display = "block";
+        updateProgress(`步骤 ${stepNum}/5 · ${DIMENSIONS[state.quizIdx].short}`, 30 + state.quizIdx * 18);
+      } else if (stepNum === 6) {
+        renderResult();
+        document.getElementById("page-result").classList.add("active");
+        progressWrap.style.display = "none";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateProgress(label, pct) {
+      document.getElementById("progressLabel").textContent = label;
+      document.getElementById("progressPct").textContent = pct + "%";
+      document.getElementById("progressFill").style.width = pct + "%";
+    }
+
+    function selectChip(groupId, el) {
+      const group = document.getElementById(groupId);
+      group.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      if (groupId === "concernChips") {
+        const otherWrap = document.getElementById("otherConcernWrap");
+        if (el.textContent.trim() === "其它") {
+          otherWrap.style.display = "block";
+          document.getElementById("otherConcernInput").focus();
+        } else {
+          otherWrap.style.display = "none";
+        }
+      }
+    }
+
+    function validateInfoAndNext() {
+      const phone = document.getElementById("phone").value.trim();
+      const gradeEl = document.querySelector("#gradeChips .chip.selected");
+      const concernEl = document.querySelector("#concernChips .chip.selected");
+
+      if (!/^1\d{10}$/.test(phone)) {
+        alert("请填写正确的 11 位联系手机号，以便接收评估建议与后续沟通。");
+        return;
+      }
+      if (!gradeEl) { alert("请选择孩子当前年级。"); return; }
+      if (!concernEl) { alert("请选择当前最困扰的 1 项学业表现。"); return; }
+
+      let concernText = concernEl.textContent.trim();
+      if (concernText === "其它") {
+        const otherVal = document.getElementById("otherConcernInput").value.trim();
+        if (!otherVal) {
+          alert("请手动填写您最关心的学业或发展问题。");
+          document.getElementById("otherConcernInput").focus();
+          return;
+        }
+        concernText = "其它：" + otherVal;
+      }
+
+      state.info = {
+        parentName: document.getElementById("parentName").value.trim() || "教职工家长",
+        department: document.getElementById("department").value.trim() || "校内教职工",
+        phone,
+        grade: gradeEl.textContent,
+        concern: concernText
+      };
+      goStep(2);
+    }
+
+    function renderQuizPage() {
+      const dim = DIMENSIONS[state.quizIdx];
+      const container = document.getElementById("quizContainer");
+      let html = `<div class="dim-header"><h2 class="dim-title">${dim.name}</h2><p class="dim-sub">${dim.sub}</p></div>`;
+
+      dim.questions.forEach(q => {
+        const cur = state.answers[q.id];
+        html += `<div class="q-item"><div class="q-text">${q.text}</div><div class="scale-row">`;
+        SCALE_OPTS.forEach(opt => {
+          const active = cur === opt.val ? "active" : "";
+          html += `<div class="scale-btn ${active}" onclick="setAnswer('${q.id}', ${opt.val})">${opt.label}<span>${opt.val}分</span></div>`;
+        });
+        html += `</div></div>`;
+      });
+
+      if (dim.hasSafety) {
+        const noneChecked = state.safety.length === 0 ? "active" : "";
+        html += `
+          <div class="q-item">
+            <div class="q-text">15. 【安全红线排查】孩子是否有过以下情况？（可多选）</div>
+            <div class="check-list">
+              <div class="check-item ${noneChecked}" onclick="toggleSafety('NONE')">□ 无以上任何情况</div>
+              ${SAFETY_ITEMS.map(item => {
+                const isAct = state.safety.includes(item) ? "active" : "";
+                return `<div class="check-item ${isAct}" onclick="toggleSafety('${item}')">${isAct ? "☑" : "□"} ${item}</div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      document.getElementById("quizNextBtn").textContent =
+        state.quizIdx === DIMENSIONS.length - 1 ? "生成即时评估报告" : "下一页";
+    }
+
+    function setAnswer(qid, val) {
+      state.answers[qid] = val;
+      renderQuizPage();
+    }
+
+    function toggleSafety(item) {
+      if (item === "NONE") {
+        state.safety = [];
+      } else {
+        const idx = state.safety.indexOf(item);
+        if (idx >= 0) state.safety.splice(idx, 1);
+        else state.safety.push(item);
+      }
+      renderQuizPage();
+    }
+
+    function prevQuizPage() {
+      if (state.quizIdx === 0) goStep(1);
+      else goStep(state.step - 1);
+    }
+
+    function nextQuizPage() {
+      const dim = DIMENSIONS[state.quizIdx];
+      for (const q of dim.questions) {
+        if (state.answers[q.id] === undefined) {
+          alert(`请先完成第 ${q.id.replace("Q", "")} 题的作答。`);
+          return;
+        }
+      }
+      if (state.quizIdx < DIMENSIONS.length - 1) goStep(state.step + 1);
+      else { saveRecord(); goStep(6); }
+    }
+
+    function computeScores() {
+      const scores = {};
+      let sumAll = 0;
+      DIMENSIONS.forEach(dim => {
+        const vals = dim.questions.map(q => state.answers[q.id] ?? 0);
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        scores[dim.key] = Number(avg.toFixed(1));
+        sumAll += avg;
+      });
+      const overall = Number((sumAll / DIMENSIONS.length).toFixed(1));
+      const valsArr = Object.values(scores);
+      const yellowOrMoreCount = valsArr.filter(v => v >= 4.0).length;
+      const maxDim = Math.max(...valsArr);
+      const q9 = state.answers["Q9"] ?? 0;
+      const hasSafety = state.safety.length > 0;
+
+      let level = "green";
+      if (maxDim >= 6.1 || yellowOrMoreCount >= 2 || q9 >= 7 || hasSafety) level = "red";
+      else if (maxDim >= 3.1 || overall >= 3.5) level = "yellow";
+
+      return { scores, overall, level, q9, hasSafety };
+    }
+
+    function getTagInfo(val) {
+      if (val <= 3.0) return { cls: "tag-green", text: "🟢 良好" };
+      if (val <= 6.0) return { cls: "tag-yellow", text: "🟡 需关注" };
+      return { cls: "tag-red", text: "🔴 显著" };
+    }
+
+    function buildRadarSVG(scores, size = 240) {
+      const cx = size / 2, cy = size / 2, maxR = size * 0.32;
+      const keys = ["auditory", "audiovisual", "emotion", "coord"];
+      const labels = ["听觉专注", "视听读写", "情绪稳态", "协调执行"];
+      const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+      let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+      [
+        { r: maxR * 0.3, stroke: "#10B981", fill: "rgba(16,185,129,0.06)" },
+        { r: maxR * 0.6, stroke: "#F59E0B", fill: "rgba(245,158,11,0.04)" },
+        { r: maxR * 1.0, stroke: "#EF4444", fill: "rgba(239,68,68,0.03)" }
+      ].forEach(ring => {
+        const pts = angles.map(a => `${cx + ring.r * Math.cos(a)},${cy + ring.r * Math.sin(a)}`).join(" ");
+        svg += `<polygon points="${pts}" fill="${ring.fill}" stroke="${ring.stroke}" stroke-dasharray="3,3" stroke-width="1"/>`;
+      });
+      angles.forEach(a => {
+        svg += `<line x1="${cx}" y1="${cy}" x2="${cx + maxR * Math.cos(a)}" y2="${cy + maxR * Math.sin(a)}" stroke="#CBD5E1" stroke-width="1"/>`;
+      });
+      const dataPts = keys.map((k, i) => {
+        const ratio = Math.max(0.08, Number(scores[k] || 0) / 10);
+        return `${cx + maxR * ratio * Math.cos(angles[i])},${cy + maxR * ratio * Math.sin(angles[i])}`;
+      }).join(" ");
+      svg += `<polygon points="${dataPts}" fill="rgba(0,122,135,0.28)" stroke="#007A87" stroke-width="2.4"/>`;
+      keys.forEach((k, i) => {
+        const val = Number(scores[k] || 0);
+        const rad = maxR * Math.max(0.08, val / 10);
+        svg += `<circle cx="${cx + rad * Math.cos(angles[i])}" cy="${cy + rad * Math.sin(angles[i])}" r="4.2" fill="#1B365D" stroke="#fff" stroke-width="1.5"/>`;
+        const lx = cx + (maxR + 24) * Math.cos(angles[i]);
+        const ly = cy + (maxR + 19) * Math.sin(angles[i]) + 4;
+        svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" font-weight="600" fill="#1B365D">${labels[i]}(${val})</text>`;
+      });
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function renderResult() {
+      const res = computeScores();
+      const banner = document.getElementById("resultBanner");
+      banner.className = "result-banner " + res.level;
+      const pill = document.getElementById("statusPill");
+      const headline = document.getElementById("resultHeadline");
+      const sub = document.getElementById("resultSub");
+
+      if (res.level === "green") {
+        pill.textContent = "🟢 绿灯 · 发展良好";
+        headline.textContent = "视听整合与听觉加工处于良好区间";
+        sub.textContent = `${state.info.grade} | 综合困难指数 ${res.overall}/10，未见明显视听通路卡点，建议继续保持良好用耳与阅读习惯。`;
+      } else if (res.level === "yellow") {
+        pill.textContent = "🟡 黄灯 · 建议关注";
+        headline.textContent = "存在轻中度听觉疲劳 / 视听协同效率偏低";
+        sub.textContent = `${state.info.grade} | 综合困难指数 ${res.overall}/10，正处于学业提效的黄金干预窗口，建议预约线下深度筛查。`;
+      } else {
+        pill.textContent = "🔴 红灯 · 重点预警";
+        headline.textContent = "存在显著听觉过滤或视听整合卡点";
+        sub.textContent = `${state.info.grade} | 综合困难指数 ${res.overall}/10，单靠加压刷题较难改善，强烈建议尽快进行专业听觉曲线评估。`;
+      }
+
+      document.getElementById("radarWrap").innerHTML = buildRadarSVG(res.scores, 250);
+      document.getElementById("dimBreakdown").innerHTML = DIMENSIONS.map(dim => {
+        const val = res.scores[dim.key];
+        const tag = getTagInfo(val);
+        return `
+          <div class="dim-score-row">
+            <div>
+              <div class="dim-score-name">${dim.name}</div>
+              <div class="dim-score-desc">对应 Tomatis 区域：${dim.zone}</div>
+            </div>
+            <span class="dim-score-val ${tag.cls}">${val} 分 · ${tag.text}</span>
+          </div>
+        `;
+      }).join("");
+
+      const actionCard = document.getElementById("actionCard");
+      if (res.level === "green") {
+        actionCard.innerHTML = `
+          <h3 class="booking-title">🎁 居家视听专注力微习惯建议</h3>
+          <ul class="booking-list">
+            <li><strong>每日 10 分钟大声朗读</strong>：激活骨导发声自控环，巩固读写节奏；</li>
+            <li><strong>降低背景噪音</strong>：写作业时避免电视/短视频伴随音，保护听觉选择性注意；</li>
+            <li>若仍有特定学科卡顿，可在讲座结束后前往现场<strong>主办方咨询台</strong>与工作人员交流。</li>
+          </ul>
+          <div style="background:#fff;border:1px dashed var(--teal);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--navy);">
+            💡 <strong>人工预约提示：</strong>如需进一步安排专业听觉测试，请保存本报告截图，联系现场主办方工作人员人工沟通预约。
+          </div>
+        `;
+      } else {
+        const vipBadge = res.level === "red"
+          ? `<span style="background:var(--red);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px;">建议优先评估</span>`
+          : `<span style="background:var(--yellow);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px;">教职工专享</span>`;
+        actionCard.innerHTML = `
+          <h3 class="booking-title">🎯 线下 45 分钟深度测评指引 ${vipBadge}</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">根据您的快筛结果，建议带孩子完成以下双轨评估：</p>
+          <ul class="booking-list">
+            <li><strong>TLTS 标准听力曲线测试（30分钟）</strong>：精准测量气导/骨导在 Z1–Z3 频区的匹配度${res.q9 >= 7 ? "（含听觉高敏专项排查）" : ""}；</li>
+            <li><strong>视听整合行为筛查（15分钟）</strong>：眼动追踪、前庭平衡与对侧协调观察；</li>
+            <li><strong>1 对 1 报告解读 + 戴机试听体验</strong>：现场给出个性化 SR/ER 干预建议。</li>
+          </ul>
+          <div style="background:#fff;border:1.5px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--navy);line-height:1.6;">
+            <strong>📞 如何预约线下深度测评：</strong><br/>
+            请<strong>截图保存本评估报告</strong>，在讲座结束后前往现场<strong>【主办方咨询台】</strong>，或直接联系主办方工作人员进行<strong>人工沟通与时段预约</strong>（教职工子女可享专享公益名额）。
+          </div>
+        `;
+      }
+    }
+
+    function getLocalRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveRecord() {
+      const res = computeScores();
+      const records = getLocalRecords();
+      const record = {
+        id: Date.now(),
+        time: new Date().toLocaleString("zh-CN"),
+        ...state.info,
+        ...res.scores,
+        overall: res.overall,
+        level: res.level,
+        safety: state.safety.join("；") || "无",
+        answers: { ...state.answers }
+      };
+      records.push(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+      if (API_SUBMIT_URL) {
+        fetch(API_SUBMIT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record),
+          keepalive: true
+        }).catch(() => {});
+      }
+    }
+
+    function copyReportSummary() {
+      const res = computeScores();
+      const mapLvl = { green: "绿灯(良好)", yellow: "黄灯(需关注)", red: "红灯(重点预警)" };
+      const txt = [
+        "【Tomatis 视听整合快筛报告】",
+        `家长：${state.info.parentName} (${state.info.department})`,
+        `年级：${state.info.grade} | 主要困扰：${state.info.concern}`,
+        `综合评级：${mapLvl[res.level]} (均分 ${res.overall}/10)`,
+        `- 听觉专注与抗干扰：${res.scores.auditory}分`,
+        `- 视听整合与读写效率：${res.scores.audiovisual}分`,
+        `- 听觉敏感与情绪调节：${res.scores.emotion}分`,
+        `- 身体协调与执行节奏：${res.scores.coord}分`,
+        `安全红线：${state.safety.length ? state.safety.join("、") : "无"}`
+      ].join("\n");
+      navigator.clipboard?.writeText(txt).then(() => alert("报告摘要已复制到剪贴板！"), () => alert(txt));
+    }
+
+    function resetApp() {
+      state = { step: 0, quizIdx: 0, info: { parentName: "", department: "", phone: "", grade: "", concern: "" }, answers: {}, safety: [] };
+      document.getElementById("parentName").value = "";
+      document.getElementById("department").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("otherConcernInput").value = "";
+      document.getElementById("otherConcernWrap").style.display = "none";
+      document.querySelectorAll("#gradeChips .chip, #concernChips .chip").forEach(c => c.classList.remove("selected"));
+      goStep(0);
+    }
+
+    /* ----------------- Admin Dashboard Logic ----------------- */
+    let allRecords = [];
+    let currentFilter = "all";
+    let selectedId = null;
+
+    async function refreshAdminData() {
+      const apiUrl = localStorage.getItem(API_CFG_KEY) || "";
+      const statusEl = document.getElementById("sourceStatus");
+
+      if (apiUrl) {
+        try {
+          const resp = await fetch(apiUrl);
+          const data = await resp.json();
+          allRecords = Array.isArray(data) ? data : (data.records || []);
+          statusEl.textContent = `当前数据源：远程后端 (${apiUrl}) · 已同步 ${allRecords.length} 条记录`;
+        } catch {
+          allRecords = getLocalRecords();
+          statusEl.textContent = `远程接口拉取失败，已回退到本机缓存（${allRecords.length} 条记录）`;
+        }
+      } else {
+        allRecords = getLocalRecords();
+        statusEl.textContent = `当前数据源：本机浏览器缓存（与问卷页同源实时同步，共 ${allRecords.length} 条）`;
+      }
+
+      allRecords.sort((a, b) => (b.id || 0) - (a.id || 0));
+      renderAdminSummary();
+      renderAdminList();
+      if (selectedId) {
+        const found = allRecords.find(r => r.id === selectedId);
+        if (found) renderAdminDetail(found);
+      }
+    }
+
+    function renderAdminSummary() {
+      const total = allRecords.length;
+      const red = allRecords.filter(r => r.level === "red").length;
+      const yellow = allRecords.filter(r => r.level === "yellow").length;
+      const green = allRecords.filter(r => r.level === "green").length;
+      const pct = n => total ? Math.round((n / total) * 100) + "%" : "0%";
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiRed").textContent = red;
+      document.getElementById("kpiRedPct").textContent = pct(red);
+      document.getElementById("kpiYellow").textContent = yellow;
+      document.getElementById("kpiYellowPct").textContent = pct(yellow);
+      document.getElementById("kpiGreen").textContent = green;
+      document.getElementById("kpiGreenPct").textContent = pct(green);
+
+      const dims = [
+        { key: "auditory", name: "A. 听觉专注与抗干扰 (Z2/Z3)" },
+        { key: "audiovisual", name: "B. 视听整合与读写效率 (Z1+Z2)" },
+        { key: "emotion", name: "C. 听觉敏感与情绪调节 (Z1/Z3)" },
+        { key: "coord", name: "D. 身体协调与执行节奏 (Z1)" }
+      ];
+      document.getElementById("dimAvgBars").innerHTML = dims.map(d => {
+        const avg = total ? (allRecords.reduce((s, r) => s + Number(r[d.key] || 0), 0) / total).toFixed(1) : "0.0";
+        const color = avg >= 6.1 ? "var(--red)" : (avg >= 3.1 ? "var(--yellow)" : "var(--green)");
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${d.name}</span><strong style="color:${color};">${avg} 分</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, avg * 10)}%;background:${color};"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      const map = {};
+      allRecords.forEach(r => {
+        const c = (r.concern || "未填写").startsWith("其它：") ? "其它自定义问题" : (r.concern || "未填写");
+        map[c] = (map[c] || 0) + 1;
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      document.getElementById("concernStats").innerHTML = entries.length
+        ? entries.map(([k, v]) => `<div class="concern-tag">${k}<strong>${v} 人</strong></div>`).join("")
+        : `<span style="font-size:12.5px;color:#64748B;">暂无数据，可点击右上角“载入演示数据”预览效果</span>`;
+    }
+
+    function setFilter(lvl, el) {
+      currentFilter = lvl;
+      document.querySelectorAll("#filterBar .filter-chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderAdminList();
+    }
+
+    function renderAdminList() {
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = allRecords.filter(r => {
+        if (currentFilter !== "all" && r.level !== currentFilter) return false;
+        if (!kw) return true;
+        return `${r.parentName} ${r.department} ${r.phone} ${r.grade} ${r.concern}`.toLowerCase().includes(kw);
+      });
+
+      document.getElementById("listCount").textContent = filtered.length;
+      const listEl = document.getElementById("recordList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:36px 10px;">暂无符合条件的填报记录</div>`;
+        return;
+      }
+
+      const lvlBadge = {
+        red: `<span class="badge badge-red">🔴 红灯</span>`,
+        yellow: `<span class="badge badge-yellow">🟡 黄灯</span>`,
+        green: `<span class="badge badge-green">🟢 绿灯</span>`
+      };
+      listEl.innerHTML = filtered.map(r => `
+        <div class="record-item ${r.id === selectedId ? "selected" : ""}" onclick="selectAdminRecord(${r.id})">
+          <div class="rec-top">
+            <span class="rec-name">${r.parentName || "教职工家长"} · ${r.grade}</span>
+            ${lvlBadge[r.level] || ""}
+          </div>
+          <div class="rec-sub">${r.department || "校内教职工"} | 📱 ${r.phone} | 综合均分：<strong>${r.overall}</strong></div>
+          <div class="rec-bottom">
+            <span>困扰：${r.concern}</span>
+            <span style="color:#64748B;font-size:11px;">${r.time}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectAdminRecord(id) {
+      selectedId = id;
+      renderAdminList();
+      const rec = allRecords.find(r => r.id === id);
+      if (rec) renderAdminDetail(rec);
+    }
+
+    function renderAdminDetail(r) {
+      const panel = document.getElementById("detailPanel");
+      const lvlMap = {
+        red: { pill: "🔴 红灯 · 重点预警", desc: "存在显著听觉过滤或视听整合卡点，建议优先安排线下深度评估。" },
+        yellow: { pill: "🟡 黄灯 · 建议关注", desc: "存在轻中度听觉疲劳 / 视听协同效率偏低，建议安排线下筛查。" },
+        green: { pill: "🟢 绿灯 · 发展良好", desc: "视听整合与听觉加工处于良好区间，可保持居家良好习惯。" }
+      };
+      const info = lvlMap[r.level] || lvlMap.green;
+
+      const dimRow = (name, zone, val) => {
+        const cls = val >= 6.1 ? "badge-red" : (val >= 3.1 ? "badge-yellow" : "badge-green");
+        return `<div class="dim-row"><div><strong>${name}</strong> <span style="color:#64748B;font-size:11.5px;">(${zone})</span></div><span class="badge ${cls}">${val} 分</span></div>`;
+      };
+
+      const rawHtml = r.answers && Object.keys(r.answers).length
+        ? `<details class="raw-answers"><summary>查看 14 项原始题项得分明细</summary><div class="raw-grid">${Object.entries(r.answers).map(([k, v]) => `<div>${k}. ${QUESTION_TITLES[k] || ""}: <strong>${v}分</strong></div>`).join("")}</div></details>`
+        : "";
+
+      panel.innerHTML = `
+        <div class="adm-card-title">
+          <span>个体评估报告详情</span>
+          <button class="adm-btn adm-btn-outline no-print" style="padding:5px 12px;font-size:12px;" onclick="window.print()">🖨 打印单人报告</button>
+        </div>
+        <div class="report-banner ${r.level}">
+          <div>
+            <div style="font-size:15px;font-weight:800;color:var(--navy);">${info.pill}</div>
+            <div style="font-size:12.5px;margin-top:2px;">${info.desc}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:#64748B;">综合困难指数</div>
+            <div style="font-size:22px;font-weight:800;color:var(--navy);">${r.overall}<span style="font-size:12px;">/10</span></div>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div><span>家长称呼：</span><strong>${r.parentName || "-"}</strong></div>
+          <div><span>所属院系：</span><strong>${r.department || "-"}</strong></div>
+          <div><span>联系电话：</span><strong>${r.phone || "-"}</strong></div>
+          <div><span>孩子年级：</span><strong>${r.grade || "-"}</strong></div>
+          <div style="grid-column:span 2;"><span>首要困扰：</span><strong>${r.concern || "-"}</strong></div>
+          <div style="grid-column:span 2;"><span>提交时间：</span>${r.time || "-"}</div>
+        </div>
+        ${r.safety && r.safety !== "无" ? `<div class="safety-alert"><strong>⚠ 安全红线提示：</strong>${r.safety}</div>` : ""}
+        <div class="detail-body-grid">
+          <div style="display:flex;justify-content:center;">${buildRadarSVG(r, 220)}</div>
+          <div>
+            ${dimRow("A. 听觉专注与抗干扰", "Z2 / Z3", r.auditory)}
+            ${dimRow("B. 视听整合与读写效率", "Z1 + Z2", r.audiovisual)}
+            ${dimRow("C. 听觉敏感与情绪调节", "Z1 / Z3保护", r.emotion)}
+            ${dimRow("D. 身体协调与执行节奏", "Z1基底", r.coord)}
+          </div>
+        </div>
+        <div style="background:#F8FAFC;border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--navy);">
+          <strong>📌 主办方跟进建议：</strong>
+          ${r.level === "red"
+            ? "建议现场优先沟通，安排 45 分钟线下 TLTS 听力曲线 + 视听整合双轨评估（优先排查听觉防御与 SR/ER0 起点）。"
+            : r.level === "yellow"
+              ? "可邀请参加教职工专享线下深度筛查，重点评估 Z2 言语解码与前庭眼动协同。"
+              : "可提供《居家视听专注力微习惯指南》，如有需要再行沟通。"}
+        </div>
+        ${rawHtml}
+      `;
+    }
+
+    function saveApiConfig() {
+      const val = document.getElementById("apiFetchInput").value.trim();
+      if (val) localStorage.setItem(API_CFG_KEY, val);
+      else localStorage.removeItem(API_CFG_KEY);
+      closeModal("apiModal");
+      refreshAdminData();
+    }
+
+    function generateQR() {
+      const url = document.getElementById("qrUrlInput").value.trim();
+      if (!url) { alert("请输入网页链接"); return; }
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+      document.getElementById("qrBox").innerHTML = `
+        <img src="${qrSrc}" style="max-width:200px;background:#fff;padding:8px;border-radius:8px;" />
+        <div style="font-size:12px;color:#64748B;margin-top:8px;word-break:break-all;">${url}</div>
+      `;
+    }
+
+    function exportCSV() {
+      if (!allRecords.length) { alert("暂无记录可导出"); return; }
+      const headers = ["提交时间", "家长姓名", "院系部门", "手机号", "年级", "首要困扰", "听觉专注", "视听读写", "情绪稳态", "协调执行", "总均分", "预警等级", "安全红线"];
+      const rows = allRecords.map(r => [
+        r.time, r.parentName, r.department, r.phone, r.grade, r.concern,
+        r.auditory, r.audiovisual, r.emotion, r.coord, r.overall, r.level, r.safety
+      ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `Tomatis高校快筛汇总_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function exportBackupJSON() {
+      if (!allRecords.length) { alert("暂无档案记录可备份"); return; }
+      const payload = {
+        app: "tomatis-campus-screening",
+        version: 1,
+        exportedAt: new Date().toLocaleString("zh-CN"),
+        count: allRecords.length,
+        records: allRecords
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Tomatis快筛档案备份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
+          if (!incoming) {
+            alert("备份文件格式不正确，请选择本系统导出的 JSON 备份文件。");
+            return;
+          }
+          const existing = getLocalRecords();
+          const existingIds = new Set(existing.map(r => r.id));
+          let added = 0, skipped = 0;
+          incoming.forEach(item => {
+            if (!item || typeof item !== "object") return;
+            const recId = item.id || Date.now() + Math.floor(Math.random() * 10000);
+            if (existingIds.has(recId)) {
+              skipped++;
+            } else {
+              existingIds.add(recId);
+              existing.push({ ...item, id: recId });
+              added++;
+            }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+          refreshAdminData();
+          alert(`导入完成！\n成功合入 ${added} 条新档案（自动跳过 ${skipped} 条已存在的重复记录）。`);
+        } catch {
+          alert("无法解析该 JSON 文件，请确认文件未损坏。");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function loadDemoData() {
+      const existing = getLocalRecords();
+      const demos = [
+        {
+          id: 1700000001, time: "2026/11/28 14:12:05", parentName: "李教授", department: "物理学院",
+          phone: "13800138001", grade: "小学 3–4 年级", concern: "课堂走神 / 听漏指令",
+          auditory: 7.5, audiovisual: 5.0, emotion: 3.1, coord: 2.5, overall: 4.5, level: "red",
+          safety: "无", answers: { Q1: 7.5, Q2: 10, Q3: 7.5, Q4: 5, Q5: 5, Q6: 5, Q7: 5, Q8: 5, Q9: 2.5, Q10: 5, Q11: 2.5, Q12: 2.5, Q13: 2.5, Q14: 2.5 }
+        },
+        {
+          id: 1700000002, time: "2026/11/28 14:14:22", parentName: "王老师", department: "外国语学院",
+          phone: "13900139002", grade: "小学 1–2 年级", concern: "阅读跳行 / 抄写慢",
+          auditory: 3.8, audiovisual: 5.6, emotion: 2.5, coord: 3.8, overall: 3.9, level: "yellow",
+          safety: "无", answers: { Q1: 2.5, Q2: 5, Q3: 5, Q4: 2.5, Q5: 7.5, Q6: 5, Q7: 5, Q8: 5, Q9: 2.5, Q10: 2.5, Q11: 2.5, Q12: 2.5, Q13: 5, Q14: 2.5 }
+        },
+        {
+          id: 1700000003, time: "2026/11/28 14:15:40", parentName: "陈老师", department: "教务处",
+          phone: "13700137003", grade: "小学 5–6 年级", concern: "其它：英语听力反应慢，容易紧张",
+          auditory: 2.5, audiovisual: 1.9, emotion: 2.5, coord: 1.3, overall: 2.1, level: "green",
+          safety: "无", answers: { Q1: 2.5, Q2: 2.5, Q3: 2.5, Q4: 2.5, Q5: 2.5, Q6: 2.5, Q7: 2.5, Q8: 0, Q9: 2.5, Q10: 2.5, Q11: 2.5, Q12: 2.5, Q13: 2.5, Q14: 0 }
+        }
+      ];
+      const merged = [...existing];
+      demos.forEach(d => { if (!merged.some(m => m.id === d.id)) merged.push(d); });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      refreshAdminData();
+      selectAdminRecord(1700000001);
+    }
+
+    function clearLocal() {
+      if (confirm("确定清空本机保存的所有快筛记录吗？")) {
+        localStorage.removeItem(STORAGE_KEY);
+        selectedId = null;
+        document.getElementById("detailPanel").innerHTML = `<div class="empty-state">👈 请在左侧清单中点击任意一条记录，查看该受测儿童的<strong>完整个人评估报告</strong>。</div>`;
+        refreshAdminData();
+      }
+    }
+
+    // Check #admin hash on load
+    if (window.location.hash === "#admin") {
+      openAuthModal();
+    }
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#admin") openAuthModal();
+    });
+  </script>
+</body>
+</html>

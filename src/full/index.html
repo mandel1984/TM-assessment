@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tomatis 儿童发展问卷评估系统 · 原型</title>
+<script src="lib/chart.umd.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="data.js"></script>
+<style>
+:root {--blue-800:#0C447C;--blue-600:#185FA5;--blue-400:#378ADD;--blue-50:#E6F1FB;--green-600:#3B6D11;--green-50:#EAF3DE;--amber-600:#854F0B;--amber-50:#FAEEDA;--red-600:#A32D2D;--red-50:#FCEBEB;--gray-800:#444441;--gray-400:#888780;--gray-50:#F1EFE8;--radius:10px;--radius-sm:6px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f0f2f5;color:#333;line-height:1.6}
+.btn{padding:8px 20px;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:500}
+.btn-primary{background:var(--blue-600);color:#fff}.btn-primary:hover{background:var(--blue-800)}
+.btn-outline{background:#fff;border:1px solid var(--blue-600);color:var(--blue-600)}.btn-outline:hover{background:var(--blue-50)}
+.btn-sm{padding:4px 12px;font-size:12px}.btn-block{width:100%}
+.nav{background:linear-gradient(135deg,var(--blue-800),var(--blue-600));color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.nav h1{font-size:18px;font-weight:500}.nav .bc{font-size:13px;opacity:.8}
+.nav button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px}
+.container{max-width:900px;margin:24px auto;padding:0 16px}
+.card{background:#fff;border-radius:var(--radius);padding:28px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h2{font-size:18px;color:var(--blue-800);margin-bottom:16px;border-bottom:2px solid var(--blue-50);padding-bottom:8px}
+.archive-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #e8e8e8;cursor:pointer}
+.archive-item:hover{background:var(--blue-50);margin:0 -16px;padding:14px 16px;border-radius:var(--radius-sm)}
+.archive-item .nm{font-size:15px;font-weight:500}.archive-item .mt{font-size:12px;color:var(--gray-400)}
+.badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500}
+.badge-d{background:var(--gray-50);color:var(--gray-400)}.badge-s{background:var(--amber-50);color:var(--amber-600)}.badge-c{background:var(--green-50);color:var(--green-600)}
+.form-g{margin-bottom:16px}.form-g label{display:block;font-size:13px;color:var(--gray-800);margin-bottom:4px;font-weight:500}
+.form-g input,.form-g select,.form-g textarea{width:100%;padding:8px 12px;border:1px solid #d0d0d0;border-radius:var(--radius-sm);font-size:14px}
+.form-g textarea{resize:vertical;min-height:60px}
+.pbar{height:6px;background:#e0e0e0;border-radius:3px;margin-bottom:24px;overflow:hidden}.pbar .fill{height:100%;background:var(--blue-600);border-radius:3px}
+.dtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.dtab{padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;background:var(--gray-50);border:1px solid #e0e0e0}
+.dtab.act{background:var(--blue-600);color:#fff;border-color:var(--blue-600)}.dtab.has{background:var(--blue-50);border-color:var(--blue-400)}
+.qitem{padding:14px 0;border-bottom:1px solid #f0f0f0}.qitem .qt{font-size:14px;margin-bottom:8px}
+.rg{display:flex;gap:24px;flex-wrap:wrap}.rg label{font-size:12px;color:var(--gray-400);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rg input[type=radio]{width:16px;height:16px;cursor:pointer;accent-color:var(--blue-600)}
+.nachk{font-size:12px;color:var(--gray-400);cursor:pointer;display:flex;align-items:center;gap:4px;margin-left:12px}
+.btns{display:flex;gap:10px;margin-top:28px;justify-content:space-between}
+.rpt{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.rpt-h{background:linear-gradient(135deg,var(--blue-800),var(--blue-600));color:#fff;padding:40px 48px}.rpt-h h2{font-size:22px;font-weight:500;margin:0;padding:0}
+.rpt-h .sub{font-size:14px;opacity:.8;margin-top:4px}
+.rpt-s{padding:28px 48px;border-bottom:1px solid #e8e8e8}.rpt-s h3{font-size:16px;color:var(--blue-800);margin-bottom:14px}.rpt-s:last-child{border:none}
+.dim-c{display:inline-block;padding:6px 14px;border-radius:var(--radius-sm);font-size:13px;margin:4px}
+.dim-g{background:var(--green-50);color:var(--green-600)}.dim-y{background:var(--amber-50);color:var(--amber-600)}.dim-r{background:var(--red-50);color:var(--red-600)}
+.safe{padding:12px 16px;border-radius:var(--radius-sm);margin:8px 0;font-size:13px}
+.safe-r{background:var(--red-50);color:var(--red-600);border-left:3px solid var(--red-600)}
+.safe-y{background:var(--amber-50);color:var(--amber-600);border-left:3px solid var(--amber-600)}
+.cbox{max-width:400px;margin:0 auto}
+.adv{font-size:13px;color:var(--gray-800);margin:6px 0;padding-left:12px;border-left:2px solid var(--blue-400)}
+.act-bar{display:flex;gap:10px;padding:16px 48px;background:#f8f9fa;border-bottom:1px solid #e8e8e8}
+.mt-2{margin-top:12px}.mb-2{margin-bottom:8px}.flex1{flex:1}
+</style>
+</head>
+<body>
+
+<nav class="nav"><h1>Tomatis 儿童发展评估</h1><span class="bc" id="bc">工作台</span><span class="flex1"></span><button onclick="renderDashboard()">工作台</button></nav>
+<div class="container" id="view"></div>
+
+<script>
+const STORAGE='tomatis_proto';
+let state={view:'dashboard',archiveId:null,questionnaire:null,dimIndex:0};
+function getArchives(){try{return JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch(e){return[]}}
+function saveArchives(a){localStorage.setItem(STORAGE,JSON.stringify(a))}
+function getA(id){return getArchives().find(x=>x.id===id)}
+function updA(id,u){let a=getArchives(),i=a.findIndex(x=>x.id===id);if(i>=0){Object.assign(a[i],u);saveArchives(a);return a[i]}}
+function getDims(code){let qq=Q.questionnaires[code];return qq?qq.dimensions:[]}
+function allDims(){return[...getDims('SR'),...getDims('ER')]}
+
+// ---- 评分引擎 ----
+function mergedAnswers(arc){
+  let out={};
+  // 取 SR/ER 各自"最完整"的答卷（答案数最多）——避免误建的空/半空草稿被当成最新导致数据缺失
+  for(let code of ['SR','ER']){
+    let subs=getSubs(arc,code);
+    if(subs.length){
+      let best=subs[0];
+      for(let s of subs){if(Object.keys(s.answers||{}).length>Object.keys(best.answers||{}).length)best=s}
+      Object.assign(out,best.answers||{});
+    }
+  }
+  return out;
+}
+function dimMean(arc,dimId){let items=[];for(let d of allDims())if(d.id===dimId)items=d.items;if(!items.length)return null;let ans=mergedAnswers(arc);let s=0,c=0;for(let it of items){let v=ans[it.id];if(v!==undefined&&v!==null&&v>=0){s+=v;c++}}return c?s/c:null}
+function grd(s){if(s===null)return{level:'unknown',label:'未答题',color:'gray'};if(s<=R.grade.normal_max)return{level:'normal',label:R.grade.levels.normal.label,color:'green'};if(s<=R.grade.watch_max)return{level:'watch',label:R.grade.levels.watch.label,color:'yellow'};return{level:'significant',label:R.grade.levels.significant.label,color:'red'}}
+function zScores(arc){let z={z1:0,z2:0,z3:0},w={z1:0,z2:0,z3:0};for(let d of allDims()){let m=dimMean(arc,d.id);if(m===null)continue;let wt=R.dimension_zone_weights[d.id];if(!wt)continue;z.z1+=m*wt.z1;w.z1+=wt.z1;z.z2+=m*wt.z2;w.z2+=wt.z2;z.z3+=m*wt.z3;w.z3+=wt.z3}return{z1:w.z1?z.z1/w.z1:0,z2:w.z2?z.z2/w.z2:0,z3:w.z3?z.z3/w.z3:0}}
+function decide(arc){for(let c of R.series_selection.use_sr_conditions){if(c.id==='S1'&&(arc.age||0)<=3)return'SR';if(c.id==='S2'&&neuroHas(arc.history))return'SR';if(c.id==='S3'&&tinVertHas(arc.history))return'SR';if(c.id==='S4'){let m=dimMean(arc,'sr_auditory');if(m!==null&&m>=7)return'SR'}if(c.id==='S5'){let t=dimMean(arc,'sr_tactile'),v=dimMean(arc,'sr_vestibular');if(t!==null&&v!==null&&t+v>=8)return'SR'}if(c.id==='S6'){let cnt=0;for(let d of getDims('SR')){let m=dimMean(arc,d.id);if(m!==null&&m>=5)cnt++}if(cnt>=3)return'SR'}if(c.id==='S7'){if(['sr_tactile','sr_auditory','sr_vestibular','sr_food_mouth'].some(d=>{let m=dimMean(arc,d);return m!==null&&m>R.grade.significant_min}))return'SR'}}return'ER'}
+function selProg(ser,zs){let z=zs,hi=z.z1>=z.z2&&z.z1>=z.z3?'z1':(z.z2>=z.z3?'z2':'z3');let progs=R.programs.followup_rules[ser];let m=null;for(let p of progs){let w=p.when;if(w==='z1_highest'&&hi==='z1')m=p;if(w==='z2_highest'&&hi==='z2')m=p;if(w==='z3_highest'&&hi==='z3')m=p;if(w==='z1_highest or z1_approx_z2'&&(hi==='z1'||Math.abs(z.z1-z.z2)<0.5))m=p;if(w.includes('z3 >= 5')&&z.z3>=5&&(hi==='z3'||(hi==='z1'?z.z3>=z.z2:false)))m=p;if(w==='z1_high and z3_high and z2_low'&&z.z1>=4&&z.z3>=4&&z.z2<z.z1&&z.z2<z.z3)m=p;if(m)break}return m||R.programs.followup_rules.default[ser]}
+function calcDur(arc){let ser=decide(arc),neuro=neuroHas(arc.history),zs=zScores(arc),allergy=mergedAnswers(arc)['sr7_1']>=7||zs.z3>=6,cons=ser==='SR'||neuro||allergy,m=cons?10:15;return{minutes:m,dailyTotal:m*4,programTotal:m===10?'9h20':(m===15?'14h':'18h40'),note:cons?'谨慎原则：从10分钟起步':'默认15分钟'}}
+function getSafety(arc){let alerts=[];let ans=mergedAnswers(arc);for(let rl of R.safety_rules){let trs=rl.trigger.split(' or '),fired=false;for(let t of trs){let m=t.match(/(\w+)\s*(>=|==)\s*([\d.]+)/);if(m){let v=parseFloat(ans[m[1]]);if(!isNaN(v)&&(m[2]==='>='?v>=parseFloat(m[3]):v==parseFloat(m[3])))fired=true}if(t.includes('count(significant_dimensions)')){let c=0;for(let d of allDims()){let m=dimMean(arc,d.id);if(m!==null&&m>R.grade.significant_min)c++}let n=parseInt(t.match(/>=\s*(\d+)/)[1]);if(c>=n)fired=true}if(t.includes('any_dimension_mean == 10')){for(let d of allDims()){let m=dimMean(arc,d.id);if(m===10)fired=true}}}if(fired)alerts.push(rl)}return alerts}
+function genReport(arc){let dr=[];for(let d of allDims()){let m=dimMean(arc,d.id);dr.push({id:d.id,name:d.name,mean:m,grade:grd(m)})}let zs=zScores(arc),ser=decide(arc),sp=R.programs.start[ser],fp=selProg(ser,zs),dur=calcDur(arc),saf=getSafety(arc);let adv=[];for(let[k,t]of Object.entries(R.other_domain_advice)){for(let did of k.split('|')){let m=dimMean(arc,did);if(m!==null&&m>=R.grade.watch_min){adv.push(t);break}}}return{dr,zs,ser,sp,fp,dur,saf,adv,ts:new Date().toISOString()}}
+
+// ---- UI ----
+function renderDashboard(){
+  state={view:'dashboard',archiveId:null,questionnaire:null,dimIndex:0};
+  document.getElementById('bc').textContent='工作台';
+  // 演示数据：首次访问创建；检测到旧版（demoVersion<2）时重建，保证演示内容完整
+  let arcs=getArchives();
+  let demo=arcs.find(a=>a.id==='demo');
+  if(demo&&demo.demoVersion<2){
+    arcs=arcs.filter(a=>a.id!=='demo');
+    let nd=createDemo();nd.demoVersion=2;
+    arcs.push(nd);
+    saveArchives(arcs);
+  }
+  if(!arcs.length){let demo=createDemo();demo.demoVersion=2;arcs=[demo];saveArchives(arcs)}
+  let h='<div class="card"><h2>客户档案</h2>';
+  if(!arcs.length)h+='<p style="color:var(--gray-400);font-size:14px">暂无档案，点击下方按钮创建</p>';
+  else arcs.forEach(a=>{let m=mergedAnswers(a),n=Object.keys(m).length;let sc=a.report?'badge-c':(n>30?'badge-s':'badge-d'),st=a.report?'已有报告':(n>30?'填写中':'未开始');h+=`<div class="archive-item" onclick="viewArchive('${a.id}')"><div><div class="nm">${a.name||'未命名'}${a.id==='demo'?' <span style="color:var(--blue-400);font-size:11px">（演示）</span>':''}</div><div class="mt">${a.age||'?'}岁 · ${a.gender||'?'} · ${new Date(a.created).toLocaleDateString()}</div></div><span class="badge ${sc}">${st}</span></div>`});
+  h+='</div><div class="card"><button class="btn btn-primary btn-block" onclick="showNew()">+ 新建档案</button></div>';
+  document.getElementById('view').innerHTML=h;
+}
+function createDemo(){
+  // 模拟一个6岁男孩，模拟SR+ER全部作答（构造有代表性的答案分布）
+  let a={id:'demo',name:'小明',age:6,gender:'男',
+    complaint:'注意力不集中，课堂坐不住，老师多次反馈；做事拖拉，写作业慢',
+    history:{
+      neuro:{epilepsy:false,encephalopathy:false,cerebralPalsy:false,stroke:false,other:false,desc:''},
+      tinnitusVertigo:{tinnitus:false,vertigo:false,desc:''},
+      ear:{otitisMedia:true,surgery:false,hearingLoss:false,other:false,desc:'2岁前有中耳炎史，已治愈'}
+    },
+    answers:{},created:new Date().toISOString()};
+  // 各维度目标均分（模拟真实案例：部分显著困难、部分需关注、部分正常）
+  let targets={
+    sr_self_regulation:5.2,sr_attention:7.5,sr_sleep:2.0,sr_food_mouth:3.0,
+    sr_tactile:4.8,sr_vestibular:6.5,sr_auditory:5.8,sr_visual:3.5,sr_attachment:4.2,
+    er_emotion:5.0,er_language:6.8,er_attention:7.0,er_coordination:4.5
+  };
+  for(let d of allDims()){
+    let t=targets[d.id]!==undefined?targets[d.id]:3.0;
+    d.items.forEach((it,idx)=>{
+      // 围绕目标均分波动0-2，部分题留少数低分
+      let v=Math.round(t+(Math.sin(idx*7.3)*1.5));
+      v=Math.max(0,Math.min(10,v));
+      a.answers[it.id]=v;
+    });
+  }
+  a.report=genReport(a);
+  a.submissions=[{id:'sub_sr1',code:'SR',answers:JSON.parse(JSON.stringify(a.answers)),status:'done',ts:a.created},{id:'sub_er1',code:'ER',answers:JSON.parse(JSON.stringify(a.answers)),status:'done',ts:a.created}];
+  a.assessments=[{ts:a.created,answers:JSON.parse(JSON.stringify(a.answers)),report:a.report}];
+  a.trainingRecords=[
+    {id:'tr_demo1',program:'ER0',status:'done',startDate:'2026-06-01',endDate:'2026-06-14',days:14,minutesPerDay:40,tracksPerDay:4,auxTraining:'感统球操每周3次',note:'第一程序，前3天适应良好',ts:a.created},
+    {id:'tr_demo2',program:'ER1',status:'done',startDate:'2026-07-10',endDate:'2026-07-23',days:14,minutesPerDay:60,tracksPerDay:4,auxTraining:'跳绳每日10分钟',note:'第二程序，中途有2天因感冒暂停',ts:a.created},
+    {id:'tr_demo3',program:'ER2',status:'ongoing',startDate:'2026-08-15',endDate:'',days:null,minutesPerDay:60,tracksPerDay:4,auxTraining:'',note:'第三程序进行中',ts:a.created}
+  ];
+  a.lts=[{id:'lt_demo1',name:'初次听力测试',date:'2026-05-20',curveFile:'1.xlsx',
+    curveData:[{name:'LEFT EAR.png',b64:demoCurveImg('LEFT EAR 听力曲线（示意图）'),sheet:'Long Listening Test'},{name:'RIGHT EAR.png',b64:demoCurveImg('RIGHT EAR 听力曲线（示意图）'),sheet:'Long Listening Test'}],
+    reading:{format_version:'1.1',patient:{name:'小明',test_date:'2026-05-20'},test:{version:'LLT',
+      curve_summary:{shape:'dropping',balance:'unbalanced',symmetry:'asymmetric',
+        shape_meaning:'下降型曲线：提示疲劳或缺乏动力，注意力集中困难，训练需渐进、避免过量',
+        balance_meaning:'左右耳不平衡：提示双耳听觉整合可能不足',
+        symmetry_meaning:'左右耳不对称：右耳功能弱于左耳'},
+      ac_bc_relation:{left:'case1',right:'case3',
+        left_meaning:'左耳AC/BC关系和谐：外中内耳传导路径正常',
+        right_meaning:'右耳AC整体下降+BC正常：提示可能的外/中耳传输问题，建议转介ENT确认',
+        notes:'右耳AC整体下降，需排除传导性听力问题'},
+      zones:{z1:{left:'normal',right:'attenuated',left_meaning:'低频区正常',right_meaning:'Z1衰减：可能影响前庭与身体感知整合'},
+        z2:{left:'normal',right:'attenuated',left_meaning:'中频区正常',right_meaning:'Z2衰减：可能影响语言、工作记忆与选择性注意力'},
+        z3:{left:'normal',right:'normal',left_meaning:'高频区正常',right_meaning:'高频区正常'}},
+      analytics:{spatialization_errors:{bc:2,ac:3},selectivity:{left:'open',right:'closed'},
+        spatialization_meaning:'空间定位错误偏高：提示听觉整合与方位判断困难',
+        selectivity_meaning:'右耳选择性关闭：嘈杂环境中更容易分心',
+        laterality:'right_weak',laterality_meaning:'右耳功能偏弱：与曲线右耳AC下降一致'}},
+      safety_alerts:[{level:'red',label:'建议转介ENT',detail:'右耳AC整体下降+BC正常，需排除中耳/外耳问题'},{level:'yellow',label:'复测听力',detail:'训练1-2个程序后建议复查听力曲线'}],
+      recommendation:{series_hint:'ER',notes:'曲线提示右耳传导问题，转介确认前建议从ER系列低强度（10分钟/轨）起步'},
+      interpretation:{summary:'听力曲线显示右耳AC整体下降而BC正常，提示可能存在外/中耳传导性问题，建议转介ENT确认。双耳不平衡与右耳选择性关闭可能影响嘈杂环境中的听觉注意与语言接收。',key_findings:['右耳AC整体下降+BC正常（case3）','双耳不对称，右耳功能较弱','右耳选择性关闭','空间定位错误偏高'],behavioral_implications:['嘈杂环境中听不清、易走神','对语言指令反应慢，尤其有背景噪音时','可能伴随注意力涣散、做事丢三落四']},
+      interpreter:{name:'解读智能体',date:'2026-08-27'}}},
+    {id:'lt_demo2',name:'训练后复测听力',date:'2026-08-25',curveFile:'2.xlsx',
+    curveData:[{name:'LEFT EAR.png',b64:demoCurveImg('LEFT EAR 听力曲线（复测）',-12),sheet:'Long Listening Test'},{name:'RIGHT EAR.png',b64:demoCurveImg('RIGHT EAR 听力曲线（复测）',-12),sheet:'Long Listening Test'}],
+    reading:{format_version:'1.1',patient:{name:'小明',test_date:'2026-08-25'},test:{version:'LLT',
+      curve_summary:{shape:'flat',balance:'balanced',symmetry:'symmetric',
+        shape_meaning:'平坦型曲线：较初次下降型明显好转，提示注意力与能量状态趋于稳定',
+        balance_meaning:'左右耳恢复平衡：双耳听觉整合改善',
+        symmetry_meaning:'左右耳对称：右耳功能已接近左耳'},
+      ac_bc_relation:{left:'case1',right:'case1',
+        left_meaning:'左耳AC/BC关系和谐：传导路径正常',
+        right_meaning:'右耳AC/BC恢复和谐：初次提示的传导性问题已改善',
+        notes:'右耳AC已恢复，无需再转介ENT'},
+      zones:{z1:{left:'normal',right:'normal',left_meaning:'低频区正常',right_meaning:'Z1恢复正常'},
+        z2:{left:'normal',right:'normal',left_meaning:'中频区正常',right_meaning:'Z2恢复正常：语言接收与选择性注意力改善'},
+        z3:{left:'normal',right:'normal',left_meaning:'高频区正常',right_meaning:'高频区正常'}},
+      analytics:{spatialization_errors:{bc:1,ac:1},selectivity:{left:'open',right:'open'},
+        spatialization_meaning:'空间定位错误较初次减少',
+        selectivity_meaning:'双侧选择性开放：嘈杂环境中的听觉注意改善',
+        laterality:'unclear',laterality_meaning:'左右耳趋于均衡'}},
+      safety_alerts:[{level:'yellow',label:'建议复查听力',detail:'训练1-2个程序后建议复查听力曲线，确认稳定'}],
+      recommendation:{series_hint:'ER',notes:'曲线明显改善，可继续ER系列推进'},
+      interpretation:{summary:'复测显示听力曲线整体改善：右耳传导性问题消失、双耳恢复平衡与对称、空间定位错误减少，训练对听觉功能的促进作用明显。',key_findings:['右耳AC/BC恢复正常（case1）','双耳恢复平衡与对称','空间定位错误减少','双侧选择性恢复开放'],behavioral_implications:['嘈杂环境中听清能力改善','对语言指令反应更快','注意力与做事条理性有望继续提升']},
+      interpreter:{name:'解读智能体',date:'2026-08-27'}}}];
+  a.demoVersion=2;
+  return a;
+}
+function emptyHistory(){
+  return{neuro:{epilepsy:false,encephalopathy:false,cerebralPalsy:false,stroke:false,other:false,desc:''},
+    tinnitusVertigo:{tinnitus:false,vertigo:false,desc:''},
+    ear:{otitisMedia:false,surgery:false,hearingLoss:false,other:false,desc:''}};
+}
+function neuroHas(h){h=h||emptyHistory();return h.neuro&&(h.neuro.epilepsy||h.neuro.encephalopathy||h.neuro.cerebralPalsy||h.neuro.stroke||h.neuro.other)}
+function tinVertHas(h){h=h||emptyHistory();return h.tinnitusVertigo&&(h.tinnitusVertigo.tinnitus||h.tinnitusVertigo.vertigo)}
+function showNew(){
+  document.getElementById('view').innerHTML=`<div class="card"><h2>新建档案</h2>
+    <div class="form-g"><label>孩子姓名</label><input id="fn"></div>
+    <div class="form-g"><label>年龄（岁）</label><input id="fa" type="number" min="1" max="18" value="6"></div>
+    <div class="form-g"><label>性别</label><select id="fg"><option>男</option><option>女</option></select></div>
+    <div class="form-g"><label>主诉问题（简要描述您希望解决的问题，如注意力、情绪、语言等）</label><textarea id="fcp" placeholder="例：上课坐不住、写作业拖拉、容易发脾气……"></textarea></div>
+    <div class="form-g"><label>既往病史 · 神经系统疾病（勾选确认是否存在）</label>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 0">
+        <label style="font-size:13px"><input type="checkbox" id="h_ep"> 癫痫</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_enc"> 脑病/脑发育异常</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_cp"> 脑瘫</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_st"> 中风/脑外伤</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_no"> 其他神经系统疾病</label>
+      </div>
+      <div id="neuroDescWrap" style="display:none;margin-top:6px"><input id="h_nd" placeholder="如有勾选，请简要描述具体情况"></div>
+    </div>
+    <div class="form-g"><label>既往病史 · 耳鸣 / 眩晕（勾选确认是否存在）</label>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 0">
+        <label style="font-size:13px"><input type="checkbox" id="h_tin"> 耳鸣</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_ver"> 眩晕/头晕</label>
+      </div>
+      <div id="tvDescWrap" style="display:none;margin-top:6px"><input id="h_td" placeholder="如有勾选，请简要描述具体情况"></div>
+    </div>
+    <div class="form-g"><label>耳部病史（勾选确认，作为参考信息）</label>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 0">
+        <label style="font-size:13px"><input type="checkbox" id="h_om"> 中耳炎</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_surg"> 耳部手术</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_hl"> 听力损失/耳聋</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_oe"> 其他耳部问题</label>
+      </div>
+      <div id="earDescWrap" style="display:none;margin-top:6px"><input id="h_ed" placeholder="如有勾选，请简要描述具体情况"></div>
+    </div>
+    <div class="btns"><button class="btn btn-outline" onclick="renderDashboard()">取消</button><button class="btn btn-primary" onclick="doCreate()">创建档案</button></div></div>`;
+  // 勾选时显示描述框
+  ['h_ep','h_enc','h_cp','h_st','h_no'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{document.getElementById('neuroDescWrap').style.display=['h_ep','h_enc','h_cp','h_st','h_no'].some(i=>document.getElementById(i).checked)?'block':'none'}));
+  ['h_tin','h_ver'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{document.getElementById('tvDescWrap').style.display=['h_tin','h_ver'].some(i=>document.getElementById(i).checked)?'block':'none'}));
+  ['h_om','h_surg','h_hl','h_oe'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{document.getElementById('earDescWrap').style.display=['h_om','h_surg','h_hl','h_oe'].some(i=>document.getElementById(i).checked)?'block':'none'}));
+}
+function doCreate(){
+  let nm=document.getElementById('fn').value.trim(),age=parseInt(document.getElementById('fa').value)||0,g=document.getElementById('fg').value,cp=document.getElementById('fcp').value.trim();
+  if(!nm||!age){alert('请填写姓名和年龄');return}
+  let hist=emptyHistory();
+  hist.neuro.epilepsy=document.getElementById('h_ep').checked;hist.neuro.encephalopathy=document.getElementById('h_enc').checked;hist.neuro.cerebralPalsy=document.getElementById('h_cp').checked;hist.neuro.stroke=document.getElementById('h_st').checked;hist.neuro.other=document.getElementById('h_no').checked;hist.neuro.desc=document.getElementById('h_nd').value.trim();
+  hist.tinnitusVertigo.tinnitus=document.getElementById('h_tin').checked;hist.tinnitusVertigo.vertigo=document.getElementById('h_ver').checked;hist.tinnitusVertigo.desc=document.getElementById('h_td').value.trim();
+  hist.ear.otitisMedia=document.getElementById('h_om').checked;hist.ear.surgery=document.getElementById('h_surg').checked;hist.ear.hearingLoss=document.getElementById('h_hl').checked;hist.ear.other=document.getElementById('h_oe').checked;hist.ear.desc=document.getElementById('h_ed').value.trim();
+  let a={id:'a'+Date.now(),name:nm,age,gender:g,complaint:cp,history:hist,answers:{},created:new Date().toISOString()};
+  let arcs=getArchives();arcs.push(a);saveArchives(arcs);
+  renderDashboard();
+}
+function showEditInfo(){
+  let a=getA(state.archiveId),h=a.history||emptyHistory(),n=h.neuro||{},tv=h.tinnitusVertigo||{},e=h.ear||{};
+  let ck=(v)=>v?'checked':'';
+  document.getElementById('view').innerHTML=`<div class="card"><h2>编辑基本信息 · ${a.name}</h2>
+    <div class="form-g"><label>孩子姓名</label><input id="fn" value="${a.name||''}"></div>
+    <div class="form-g"><label>年龄（岁）</label><input id="fa" type="number" min="1" max="18" value="${a.age||''}"></div>
+    <div class="form-g"><label>性别</label><select id="fg"><option ${a.gender==='男'?'selected':''}>男</option><option ${a.gender==='女'?'selected':''}>女</option></select></div>
+    <div class="form-g"><label>主诉问题（简要描述您希望解决的问题，如注意力、情绪、语言等）</label><textarea id="fcp" placeholder="例：上课坐不住、写作业拖拉、容易发脾气……">${a.complaint||''}</textarea></div>
+    <div class="form-g"><label>既往病史 · 神经系统疾病（勾选确认是否存在）</label>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 0">
+        <label style="font-size:13px"><input type="checkbox" id="h_ep" ${ck(n.epilepsy)}> 癫痫</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_enc" ${ck(n.encephalopathy)}> 脑病/脑发育异常</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_cp" ${ck(n.cerebralPalsy)}> 脑瘫</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_st" ${ck(n.stroke)}> 中风/脑外伤</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_no" ${ck(n.other)}> 其他神经系统疾病</label>
+      </div>
+      <div id="neuroDescWrap" style="display:${(n.epilepsy||n.encephalopathy||n.cerebralPalsy||n.stroke||n.other)?'block':'none'};margin-top:6px"><input id="h_nd" placeholder="如有勾选，请简要描述具体情况" value="${n.desc||''}"></div>
+    </div>
+    <div class="form-g"><label>既往病史 · 耳鸣 / 眩晕（勾选确认是否存在）</label>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 0">
+        <label style="font-size:13px"><input type="checkbox" id="h_tin" ${ck(tv.tinnitus)}> 耳鸣</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_ver" ${ck(tv.vertigo)}> 眩晕/头晕</label>
+      </div>
+      <div id="tvDescWrap" style="display:${(tv.tinnitus||tv.vertigo)?'block':'none'};margin-top:6px"><input id="h_td" placeholder="如有勾选，请简要描述具体情况" value="${tv.desc||''}"></div>
+    </div>
+    <div class="form-g"><label>耳部病史（勾选确认，作为参考信息）</label>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 0">
+        <label style="font-size:13px"><input type="checkbox" id="h_om" ${ck(e.otitisMedia)}> 中耳炎</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_surg" ${ck(e.surgery)}> 耳部手术</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_hl" ${ck(e.hearingLoss)}> 听力损失/耳聋</label>
+        <label style="font-size:13px"><input type="checkbox" id="h_oe" ${ck(e.other)}> 其他耳部问题</label>
+      </div>
+      <div id="earDescWrap" style="display:${(e.otitisMedia||e.surgery||e.hearingLoss||e.other)?'block':'none'};margin-top:6px"><input id="h_ed" placeholder="如有勾选，请简要描述具体情况" value="${e.desc||''}"></div>
+    </div>
+    <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">取消</button><button class="btn btn-primary" onclick="saveEditInfo()">保存修改</button></div></div>`;
+  ['h_ep','h_enc','h_cp','h_st','h_no'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{document.getElementById('neuroDescWrap').style.display=['h_ep','h_enc','h_cp','h_st','h_no'].some(i=>document.getElementById(i).checked)?'block':'none'}));
+  ['h_tin','h_ver'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{document.getElementById('tvDescWrap').style.display=['h_tin','h_ver'].some(i=>document.getElementById(i).checked)?'block':'none'}));
+  ['h_om','h_surg','h_hl','h_oe'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{document.getElementById('earDescWrap').style.display=['h_om','h_surg','h_hl','h_oe'].some(i=>document.getElementById(i).checked)?'block':'none'}));
+}
+function saveEditInfo(){
+  let a=getA(state.archiveId);
+  let nm=document.getElementById('fn').value.trim(),age=parseInt(document.getElementById('fa').value)||0,g=document.getElementById('fg').value,cp=document.getElementById('fcp').value.trim();
+  if(!nm||!age){alert('请填写姓名和年龄');return}
+  let hist=emptyHistory();
+  hist.neuro.epilepsy=document.getElementById('h_ep').checked;hist.neuro.encephalopathy=document.getElementById('h_enc').checked;hist.neuro.cerebralPalsy=document.getElementById('h_cp').checked;hist.neuro.stroke=document.getElementById('h_st').checked;hist.neuro.other=document.getElementById('h_no').checked;hist.neuro.desc=document.getElementById('h_nd').value.trim();
+  hist.tinnitusVertigo.tinnitus=document.getElementById('h_tin').checked;hist.tinnitusVertigo.vertigo=document.getElementById('h_ver').checked;hist.tinnitusVertigo.desc=document.getElementById('h_td').value.trim();
+  hist.ear.otitisMedia=document.getElementById('h_om').checked;hist.ear.surgery=document.getElementById('h_surg').checked;hist.ear.hearingLoss=document.getElementById('h_hl').checked;hist.ear.other=document.getElementById('h_oe').checked;hist.ear.desc=document.getElementById('h_ed').value.trim();
+  updA(state.archiveId,{name:nm,age,gender:g,complaint:cp,history:hist});
+  alert('基本信息已更新。若年龄或病史有变化，建议重新生成评估报告以刷新专业建议。');
+  viewArchive(state.archiveId);
+}
+
+function viewArchive(id){
+  state.archiveId=id;let a=getA(id);
+  let sc=countAnswers(a,'SR'),ec=countAnswers(a,'ER'),st=Q.questionnaires.SR.item_count,et=Q.questionnaires.ER.item_count;
+  let hasReport=!!a.report;
+  document.getElementById('bc').textContent=a.name;
+  // 训练师专业建议区（有 report 才显示）
+  let proHtml='';
+  if(hasReport){
+    let r=a.report,dur=r.dur,zs=r.zs,sp=r.sp;
+    let fpName=typeof r.fp==='object'?r.fp.program:r.fp;
+    let fpExtra=typeof r.fp==='object'?(r.fp.profile?('（'+r.fp.profile+'，'+r.fp.zones+'）'):'')+(r.fp.caution?`<br><span style="color:var(--amber-600);font-size:12px"> ⚠️ ${r.fp.caution}</span>`:''):'';
+    let sf=r.saf.map(s=>`<div class="safe ${s.level==='red'?'safe-r':'safe-y'}">${s.level==='red'?'🔴':'🟡'} <b>${s.label}</b>：${s.action}</div>`).join('');
+    let srTrig=[];for(let c of R.series_selection.use_sr_conditions){let hit=false;if(c.id==='S1'&&(a.age||0)<=3)hit=true;if(c.id==='S2'&&neuroHas(a.history))hit=true;if(c.id==='S3'&&tinVertHas(a.history))hit=true;if(c.id==='S4'){let m=dimMean(a,'sr_auditory');if(m!==null&&m>=7)hit=true}if(c.id==='S5'){let t=dimMean(a,'sr_tactile'),v=dimMean(a,'sr_vestibular');if(t!==null&&v!==null&&t+v>=8)hit=true}if(c.id==='S6'){let cnt=0;for(let d of getDims('SR')){let m=dimMean(a,d.id);if(m!==null&&m>=5)cnt++}if(cnt>=3)hit=true}if(c.id==='S7'){if(['sr_tactile','sr_auditory','sr_vestibular','sr_food_mouth'].some(d=>{let m=dimMean(a,d);return m!==null&&m>R.grade.significant_min}))hit=true}if(hit)srTrig.push(c.source)}
+    let trigHtml=srTrig.length?('触发的SR条件：'+srTrig.join('；')):'未触发SR条件（无敏感/脆弱人群特征）';
+    proHtml=`<div class="card"><h2>专业建议（训练师参考）</h2>
+      <p style="font-size:14px;margin-bottom:6px"><b>推荐系列：${r.ser}（${r.ser==='SR'?'感官调节·敏感人群':'执行调节·一般人群'}）</b></p>
+      <p style="font-size:12px;color:var(--gray-400);margin-bottom:10px">${trigHtml}</p>
+      <p style="font-size:13px;margin-bottom:6px">区域得分：Z1 ${zs.z1.toFixed(1)} ｜ Z2 ${zs.z2.toFixed(1)} ｜ Z3 ${zs.z3.toFixed(1)}</p>
+      <p style="font-size:13px;margin-bottom:4px"><b>起始程序：${sp.program}</b>（${sp.profile}，${sp.zones}）——始终第一个</p>
+      <p style="font-size:13px;margin-bottom:4px">后续程序：<b>${fpName}</b>${fpExtra}</p>
+      <p style="font-size:13px">单轨时长：<b>${dur.minutes}分钟</b>（每日${dur.dailyTotal}分钟，${dur.programTotal}/程序）· ${dur.note}</p>
+      <p style="font-size:12px;color:var(--gray-400);margin-top:4px">每个程序14天，每天4轨 ｜ 休息间隔：第1-2程序间约1个月，第2-3程序间1.5-2个月，第3-4程序间2-4个月</p>
+      ${sf?`<div class="mt-2">${sf}</div>`:''}
+    </div>`;
+  }
+  // 问卷答案明细区（每个维度显示得分前5的题目，按分数降序）
+  let ansHtml='';
+  if((sc+ec)>0){
+    let block=(code)=>{
+      let dims=getDims(code),rows=dims.map(d=>{
+        // 提取有效答案（排除未答/不适用），按分数降序，取前5
+        let ansM=mergedAnswers(a);
+        let answered=d.items.map(it=>{let v=ansM[it.id];return{it:it,v:typeof v==='number'&&v>=0?v:null}}).filter(x=>x.v!==null).sort((p,q)=>q.v-p.v).slice(0,5);
+        if(!answered.length)return`<h3 style="font-size:14px;color:var(--blue-800);margin:16px 0 8px">${d.name}（未作答）</h3>`;
+        let items=answered.map((x,i)=>{let vv=x.v===-1?'不适用':x.v;return`<tr><td style="font-size:12px;color:var(--gray-400);width:24px">${i+1}</td><td style="font-size:13px">${x.it.text}</td><td style="font-size:13px;text-align:center;width:60px;font-weight:500">${vv}</td></tr>`}).join('');
+        // 两组均分，避免误解：维度均分（全部有效题）vs Top N 均分（这 N 项）
+        let dm=dimMean(a,d.id);
+        let dmTxt=dm!==null?dm.toFixed(1):'—';
+        let totalN=d.items.filter(it=>{let v=ansM[it.id];return typeof v==='number'&&v>=0}).length;
+        let topN=answered.length;
+        let topMean=topN>0?answered.reduce((s,x)=>s+x.v,0)/topN:0;
+        let topTxt=topN>0?topMean.toFixed(1):'—';
+        return`<h3 style="font-size:14px;color:var(--blue-800);margin:16px 0 8px">${d.name}（维度均分 ${dmTxt} · 共 ${totalN} 题作答）<span style="font-size:12px;color:var(--gray-400);font-weight:400"> · 得分最高 ${topN} 项（平均 ${topTxt}）</span></h3>
+        <p style="font-size:11px;color:var(--gray-400);margin:0 0 6px">说明：维度均分 = 整个维度的所有有效作答题目平均；Top N 均分 = 下面列出的最高分 N 项的平均</p>
+        <table style="width:100%;border-collapse:collapse"><tbody>${items}</tbody></table>`;
+      }).join('');
+      return`<h2 style="font-size:16px;color:var(--blue-800);margin:20px 0 8px">${code==='SR'?'SR 感官调节问卷':'ER 执行调节问卷'}（${countAnswers(a,code)}/${Q.questionnaires[code].item_count}）</h2>${rows}`;
+    };
+    ansHtml=`<div class="card"><h2>问卷答案明细</h2><p style="font-size:12px;color:var(--gray-400);margin-bottom:4px">每个维度下列出得分最高的 5 道题，按分数从高到低排列，帮助快速定位最突出的行为表现。</p>${block('SR')}${block('ER')}</div>`;
+  }
+  // 病史展示文本
+  let histTxt='';
+  if(a.history){
+    let parts=[];
+    let n=a.history.neuro||{};
+    let nList=['癫痫','脑病/脑发育异常','脑瘫','中风/脑外伤','其他'].filter((x,i)=>[n.epilepsy,n.encephalopathy,n.cerebralPalsy,n.stroke,n.other][i]);
+    if(nList.length)parts.push('神经系统疾病：'+nList.join('、')+(n.desc?'（'+n.desc+'）':''));
+    let tv=a.history.tinnitusVertigo||{};
+    let tvList=[];if(tv.tinnitus)tvList.push('耳鸣');if(tv.vertigo)tvList.push('眩晕/头晕');
+    if(tvList.length)parts.push('耳鸣/眩晕：'+tvList.join('、')+(tv.desc?'（'+tv.desc+'）':''));
+    let e=a.history.ear||{};
+    let eList=['中耳炎','耳部手术','听力损失/耳聋','其他耳部问题'].filter((x,i)=>[e.otitisMedia,e.surgery,e.hearingLoss,e.other][i]);
+    if(eList.length)parts.push('耳部病史：'+eList.join('、')+(e.desc?'（'+e.desc+'）':''));
+    histTxt=parts.length?(' · '+parts.join(' · ')):'';
+  }
+  document.getElementById('view').innerHTML=`
+    <div class="card"><h2>${a.name} · Tomatis评估与训练档案</h2>
+    <p style="font-size:13px;color:var(--gray-400);margin-bottom:4px">${a.age}岁 · ${a.gender} · 创建于 ${new Date(a.created).toLocaleDateString()}</p>
+    ${a.complaint?`<p style="font-size:13px;margin-bottom:4px"><b>主诉：</b>${a.complaint}</p>`:''}
+    ${histTxt?`<p style="font-size:13px;color:var(--gray-400);margin-bottom:4px"><b>既往病史：</b>${histTxt}</p>`:''}
+    <div class="mt-2" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm" onclick="showEditInfo()">✎ 编辑基本信息</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn btn-primary" onclick="startQ('SR')">${qBtnText('SR',sc,st,getSubs(a,'SR'))}</button>
+      <button class="btn btn-primary" onclick="startQ('ER')">${qBtnText('ER',ec,et,getSubs(a,'ER'))}</button>
+    </div>
+    <div class="mt-2" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm" onclick="newSub('SR')">＋ 新填 SR（复测）</button>
+      <button class="btn btn-outline btn-sm" onclick="newSub('ER')">＋ 新填 ER（复测）</button>
+      <button class="btn btn-outline btn-sm" onclick="showSubsManage()">答卷管理</button>
+    </div>
+    <div class="mt-2" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm" onclick="renderDashboard()">返回工作台</button>
+      ${(sc+ec)>0?`<button class="btn btn-primary btn-sm" onclick="doGen()">${hasReport?'更新':'生成'}家长版评估报告</button>`:''}
+    </div></div>
+    ${proHtml}
+    ${renderComboBlock(a)}
+    ${renderLTBlock(a)}
+    ${renderTrainBlock(a)}
+    ${renderHistoryBlock(a)}
+    ${ansHtml}`;
+}
+const DEMO_READING={"format_version":"1.1","patient":{"name":"演示学员","test_date":"2020-07-02"},"test":{"version":"LLT","curve_summary":{"shape":"dropping","shape_meaning":"下降型曲线：提示疲劳或缺乏动力，注意力集中困难，噪声环境中言语处理困难。该客户曲线整体呈下降趋势，需关注其日常精力与专注状态。","balance":"balanced","balance_meaning":"左右耳曲线处于相近dB水平：两个脑半球受到相同水平的能量刺激，平衡良好。","symmetry":"asymmetric","symmetry_meaning":"左右曲线形态不对称：声学信息在左右脑半球接收方式不一致，可能导致信息处理延迟、两侧信息矛盾，拖慢学习效率。","overall":"整体呈现下降型且左右不对称的曲线特征，提示疲劳/动力不足与左右处理差异并存，训练中宜先巩固基础区域（Z1/Z2）并关注右耳耐受。"},"ac_bc_relation":{"left":"case1","left_meaning":"AC/BC和谐运作、互补：理想状态，左耳内耳调节功能正常。","right":"case3","right_meaning":"AC整体下降+BC正常：提示外/中耳传输问题（耳垢栓塞、中耳炎、咽鼓管调节不足、耳硬化等），必须转介ENT排查。","notes":"右耳存在外/中耳传输疑点，训练前应先完成ENT检查，排除传导性障碍。"},"zones":{"z1":{"left":"normal","right":"attenuated","left_meaning":"Z1正常","right_meaning":"Z1（右耳）衰减：可能影响姿势平衡、身体地图、协调、节奏、情绪调节与社交化"},"z2":{"left":"normal","right":"attenuated","left_meaning":"Z2正常","right_meaning":"Z2（右耳）衰减：可能影响语言、语音意识、工作记忆、选择性注意力与交流"},"z3":{"left":"normal","right":"normal","left_meaning":"Z3正常","right_meaning":"Z3正常"}},"analytics":{"spatialization_errors":{"bc":0,"ac":1,"meaning":"AC空间定位错误1个，未达关注阈值（AC≥2个），暂不构成显著问题；若后续增多需排查听觉神经通路或频率颅骨转移。"},"selectivity":{"left":"open","right":"open","meaning":"双侧选择性开放：语言分析、工作记忆、规划排序能力良好，未见焦虑性关闭防御。"},"laterality":"right_dominant","laterality_meaning":"右耳主导：语言功能（速度、精度、流畅度）、情绪功能（积极情绪、压力管理）、能量功能（皮质觉醒）通常更优。"}},"interpretation":{"summary":"该客户右耳呈现外/中耳传输疑点（AC整体下降而BC正常），属必须优先处理的医学排查项，训练前应先完成ENT检查。若传导功能确认正常，其下降型+不对称曲线提示疲劳/动力不足与左右处理差异并存：训练中宜以巩固Z1/Z2基础区域为起点，避免高能量刺激，并密切观察右耳耐受。整体上，曲线结果与一般人群执行调节（ER系列）方向一致，但需在ENT确认后启动。","key_findings":["右耳AC整体下降、BC正常 → 外/中耳传输问题嫌疑，必须转介ENT","下降型曲线 → 疲劳/动力不足、注意力集中困难、噪声中言语处理困难","左右不对称 → 信息处理延迟风险，可能拖慢学习"],"behavioral_implications":["可能出现注意力不集中、学习时易疲劳、做事动力不足","嘈杂环境中听辨言语可能有困难，容易被误认为'不专心'","情绪上可能表现为回避任务、参与度低"]},"safety_alerts":[{"level":"red","label":"必须转介ENT","detail":"右耳AC整体下降+BC正常，属外/中耳传输问题，训练前须完成医学排查"}],"recommendation":{"series_hint":"ER","notes":"建议先完成右耳ENT检查排除传导性障碍；确认无异常后按ER系列从ER0起步，训练初期采用10分钟/轨的保守时长，观察右耳耐受后再逐步上调。"},"interpreter":{"name":"Tomatis解读智能体","date":"2026-08-27"}};
+const LT_CN={
+  shape:{ideal:'理想型',rising:'上升型（过快）',dropping:'下降型',flat:'平坦型'},
+  balance:{balanced:'平衡',unbalanced:'不平衡'},
+  symmetry:{symmetric:'对称',asymmetric:'不对称'},
+  acbc:{case1:'关系和谐',case2:'骨导偏高',case3:'气导下降·骨导正常',case4:'气导部分下降·骨导正常',case5:'气导正常·骨导偏低',case6:'气导骨导均部分下降'},
+  zone:{normal:'正常',attenuated:'衰减',hypersensitive:'过敏'},
+  selectivity:{open:'开放',closed:'关闭'},
+  laterality:{right_dominant:'右耳主导',left_dominant:'左耳主导',unclear:'不明确',none:'未测',right_weak:'右耳偏弱'}
+};
+function cnLt(map,key){return key?(LT_CN[map]&&LT_CN[map][key])||key:''}
+function seriesCn(s){return s==='SR'?'SR（敏感人群）':(s==='ER'?'ER（一般人群）':'未明确')}
+// 频率区域值归一化：容忍复合描述/中文（attenuated_ac→attenuated；ac_bc_separation_xxx→attenuated；sensitive_mid→hypersensitive）
+function normalizeZone(v){
+  if(v===undefined||v===null||v==='')return null;
+  let direct={normal:'normal',attenuated:'attenuated',hypersensitive:'hypersensitive','正常':'normal','衰减':'attenuated','过敏':'hypersensitive','敏感':'hypersensitive'};
+  if(direct[v]!==undefined)return direct[v];
+  let s=String(v).toLowerCase().replace(/[_\-,\s，、]+/g,'');
+  if(/separation|分离|attenuat|衰减|decreas|降低|减弱|低/.test(s))return'attenuated';
+  if(/sensitive|敏感|hyper|过敏|亢进/.test(s))return'hypersensitive';
+  if(/normal|正常/.test(s))return'normal';
+  return null;
+}
+// 展示用：归一化后查中文；识别不了返回"异常"（避免裸英文串）
+function zoneCn(v){let n=normalizeZone(v);return n?cnLt('zone',n):'异常'}
+function groupBySheet(imgs){let g={};for(let img of imgs){let k=img.sheet||'曲线图';(g[k]=g[k]||[]).push(img)}return g}
+function earLabel(img,j,total){
+  let label=img.name||'';
+  if(/left|LEFT|左/i.test(label))return'左耳';
+  if(/right|RIGHT|右/i.test(label))return'右耳';
+  if(total>=2)return j===0?'右耳':(j===1?'左耳':'图'+(j+1));
+  return'图'+(j+1);
+}
+function demoCurveImg(title,shift){
+  // 生成简易听力曲线示意图（AC蓝/BC红）；shift>0 表示曲线下移（听力更差），shift<0 表示上移（听力更好）
+  shift=shift||0;
+  let ac=[[50,80+shift],[110,100+shift],[170,90+shift],[230,70+shift],[290,60+shift],[350,75+shift],[410,90+shift]];
+  let bc=[[50,45+shift],[110,65+shift],[170,60+shift],[230,45+shift],[290,40+shift],[350,55+shift],[410,70+shift]];
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+  <rect width="600" height="360" fill="#ffffff"/>
+  <text x="300" y="26" font-size="17" text-anchor="middle" fill="#333333" font-family="sans-serif">${title}</text>
+  ${[40,80,120,160,200,240,280,320].map(y=>`<line x1="60" y1="${y}" x2="560" y2="${y}" stroke="#e5e7eb" stroke-width="1"/>`).join('')}
+  ${[60,150,240,330,420,510].map(x=>`<line x1="${x}" y1="30" x2="${x}" y2="330" stroke="#e5e7eb" stroke-width="1"/>`).join('')}
+  <polyline points="${ac.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="470" y="${95+shift}" font-size="13" fill="#2563eb" font-family="sans-serif">AC</text>
+  <polyline points="${bc.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="470" y="${60+shift}" font-size="13" fill="#dc2626" font-family="sans-serif">BC</text>
+  <text x="290" y="348" font-size="12" fill="#666666" text-anchor="middle" font-family="sans-serif">125  250  500  1000  2000  4000  8000 Hz</text>
+  <text x="24" y="180" font-size="12" fill="#666666" transform="rotate(-90 24 180)" text-anchor="middle" font-family="sans-serif">dB HL</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function comboEngine(arc){
+  let r=arc.report||null;
+  let lts=(arc.lts||[]).filter(x=>x.reading);
+  let lt=lts.length?lts[lts.length-1]:null;
+  let reading=lt?lt.reading:null;
+  // shape 兜底归一化（防旧数据/复合描述串，与 genReadingReport 一致）
+  if(reading&&reading.test&&reading.test.curve_summary&&reading.test.curve_summary.shape){
+    let cs0=reading.test.curve_summary,shapeNorm={ideal:'ideal',rising:'rising',dropping:'dropping',flat:'flat','上升型':'rising','下降型':'dropping','平坦型':'flat','理想型':'ideal','上升':'rising','下降':'dropping','平坦':'flat','平稳':'flat','理想':'ideal'};
+    if(shapeNorm[cs0.shape]!==undefined)cs0.shape=shapeNorm[cs0.shape];
+    else{
+      let s0=String(cs0.shape).toLowerCase().replace(/[_\-,\s，、]+/g,'');
+      if(/ascending|rise|high|上升|升高|上扬/.test(s0))cs0.shape='rising';
+      else if(/drop|declin|fall|low|下降|降低|下滑/.test(s0))cs0.shape='dropping';
+      else if(/flat|level|stable|平|稳/.test(s0))cs0.shape='flat';
+      else if(/ideal|理想/.test(s0))cs0.shape='ideal';
+    }
+  }
+  let trs=arc.trainingRecords||[];
+  let zs=r?r.zs:null;
+  let out={sources:{questionnaire:!!r,curve:!!reading,training:trs.length>0},summary:'',confirms:[],conflicts:[],series:null,next:null,durTxt:'',safety:[],retest:'',qBrief:'',cBrief:'',tBrief:''};
+  // ---------- 三视角简短摘要（供数据参考折叠） ----------
+  if(r){
+    let sig=r.dr.filter(d=>d.grade.color==='red').length,watch=r.dr.filter(d=>d.grade.color==='yellow').length;
+    let sigDims=r.dr.filter(d=>d.grade.color==='red').map(d=>d.name);
+    let watchDims=r.dr.filter(d=>d.grade.color==='yellow').map(d=>d.name);
+    out.qBrief=`问卷评估：${sig} 个显著困难${sigDims.length?('（'+sigDims.join('、')+'）'):''}、${watch} 个需关注${watchDims.length?('（'+watchDims.join('、')+'）'):''}；区域得分 Z1=${zs.z1.toFixed(1)} / Z2=${zs.z2.toFixed(1)} / Z3=${zs.z3.toFixed(1)}；系列判定 ${r.ser}。`;
+  }else{out.qBrief='问卷评估：尚未生成报告。'}
+  if(reading){
+    let cs=reading.test.curve_summary,ac=reading.test.ac_bc_relation;
+    let cps=[];
+    cps.push('形态'+cnLt('shape',cs.shape));
+    cps.push('左右'+cnLt('balance',cs.balance)+'、'+cnLt('symmetry',cs.symmetry));
+    cps.push('左耳AC/BC：'+cnLt('acbc',ac.left));
+    cps.push('右耳AC/BC：'+cnLt('acbc',ac.right));
+    out.cBrief='曲线解读：'+cps.join('；')+'；系列倾向 '+seriesCn(reading.recommendation.series_hint)+'。';
+  }else{out.cBrief='曲线解读：尚未导入。'}
+  let doneList=trs.filter(t=>t.status==='done').map(t=>t.program);
+  let ongoingList=trs.filter(t=>t.status==='ongoing').map(t=>t.program);
+  let totalDays=trs.reduce((s,t)=>s+(parseInt(t.days)||0),0);
+  out.tBrief=trs.length?`训练进度：已完成 ${doneList.length?doneList.join('、'):'无'}${ongoingList.length?('，进行中 '+ongoingList.join('、')):''}，累计 ${totalDays} 天。`:'训练进度：尚无训练记录。';
+  // ---------- 系列判定（并入印证/差异） ----------
+  if(r&&reading){
+    let qs=r.ser,ch=reading.recommendation.series_hint;
+    if(ch==='both'||!ch){out.series={status:'only_q',text:`问卷判定 ${qs} 系列；曲线解读未给出明确系列倾向，以问卷行为评估为准。`}}
+    else if(qs===ch){out.series={status:'agree',text:`问卷行为评估与曲线听觉特征均指向 ${qs} 系列`};out.confirms.push({kind:'series',title:'训练系列判定一致',q:`问卷行为特征 → ${qs} 系列`,c:`曲线听觉特征 → ${qs} 系列`,note:'两源独立指向同一系列，评估方向一致，可放心按此系列推进。'})}
+    else{out.series={status:'diff',text:`问卷行为评估建议 ${qs} 系列，曲线解读倾向 ${ch} 系列`};out.conflicts.push({kind:'series',title:'训练系列判定存在差异',q:`问卷行为特征建议 ${qs} 系列`,c:`曲线解读倾向 ${ch} 系列`,ask:`两者视角不同（行为 vs 听觉生理）。若存在敏感人群特征（神经疾病史/声音过敏/SR条件命中），问卷系列 ${qs} 应优先并从低强度起步；建议结合家长反馈的敏感表现综合判断。`})}
+  }else if(r){out.series={status:'only_q',text:`问卷判定 ${r.ser} 系列（暂无曲线解读可交叉验证）。`}}
+  // ---------- 区域印证 / 差异 ----------
+  if(r&&reading){
+    let labels={z1:{name:'Z1（前庭·身体·情绪）',beh:'平衡协调、身体感知、情绪调节、运动参与'},z2:{name:'Z2（语言·交流）',beh:'语言接收、语音清晰度、嘈杂环境听辨、选择性注意'},z3:{name:'Z3（能量·觉醒）',beh:'注意力、精力、能量与觉醒水平'}};
+    for(let z of ['z1','z2','z3']){
+      let cz=reading.test.zones[z]||{};
+      let curveAlert=(cz.left&&cz.left!=='normal')||(cz.right&&cz.right!=='normal');
+      let czTxt=((cz.left&&cz.left!=='normal')?'左耳'+zoneCn(cz.left):'')+((cz.right&&cz.right!=='normal')?'右耳'+zoneCn(cz.right):'');
+      // 每侧的含义解读：优先用解读智能体的 meaning 原文，缺失时用行为映射兜底
+      let czExplain=[];
+      // 两层含义：① 数据解读（meaning 原文）② 行为影响（ZONE_BEHAVIOR 映射）——两者拼接成完整解释
+      let mkExplain=(sideVal,meaning)=>{
+        let b=(ZONE_BEHAVIOR[z]&&ZONE_BEHAVIOR[z][normalizeZone(sideVal)])||'';
+        let m=meaning||'';
+        let t=m?(m+(b?('；'+b):'')):(b||('该区域存在'+zoneCn(sideVal)+'，具体影响请参考解读详情'));
+        return t;
+      };
+      if(cz.left&&cz.left!=='normal')czExplain.push('左耳：'+mkExplain(cz.left,cz.left_meaning));
+      if(cz.right&&cz.right!=='normal')czExplain.push('右耳：'+mkExplain(cz.right,cz.right_meaning));
+      let czExplainTxt=czExplain.length?czExplain.join('；'):'';
+      let qz=z==='z1'?zs.z1:(z==='z2'?zs.z2:zs.z3);
+      let qAlert=qz>=4;
+      let L=labels[z];
+      if(qAlert&&curveAlert){
+        out.confirms.push({kind:'zone',title:L.name+' 相互印证',q:`问卷该区得分 ${qz.toFixed(1)}（需关注）`,c:`听力曲线 ${czTxt}`,explain:czExplainTxt,note:'行为表现与听觉特征相互对应，评估一致性高——该区域的问题在两套评估中相互印证，可信度高。'});
+      }else if(qAlert){
+        out.conflicts.push({kind:'zone',title:L.name+' 问卷提示但曲线未见异常',q:`问卷该区得分 ${qz.toFixed(1)}（需关注）`,c:`听力曲线该区未见明显异常`,ask:`建议与家长二次确认：孩子是否确有${L.beh}方面的具体困扰？若行为确认存在，可能属于感觉处理/发展层面而非听觉生理层面，训练中仍应重点关注该区域相关表现，并通过实际反应调整。`});
+      }else if(curveAlert){
+        out.conflicts.push({kind:'zone',title:L.name+' 曲线提示但问卷未体现',q:`问卷该区得分 ${qz.toFixed(1)}（正常范围）`,c:`听力曲线 ${czTxt}`,explain:czExplainTxt,ask:`行为问卷未体现对应困难，但曲线提示该区域可能存在潜在影响——建议训练中补充观察${L.beh}方面的变化，留意尚未显性化的影响。`});
+      }
+    }
+  }
+  // ---------- 综合评估说明（总结性综合说明，人话） ----------
+  let parts=[];
+  if(r){
+    let sig=r.dr.filter(d=>d.grade.color==='red').length,watch=r.dr.filter(d=>d.grade.color==='yellow').length;
+    let sigNames=r.dr.filter(d=>d.grade.color==='red').map(d=>d.name);
+    let watchNames=r.dr.filter(d=>d.grade.color==='yellow').map(d=>d.name);
+    let qLine;
+    if(sig>=2)qLine=`从问卷行为评估看，孩子整体存在 ${sig} 个方面（${sigNames.join('、')}）的显著困难${watch?`，另有 ${watch} 个方面（${watchNames.join('、')}）需关注`:''}，发展挑战集中在 ${sigNames.join('、')} 等关键领域`;
+    else if(sig===1)qLine=`从问卷行为评估看，孩子在 ${sigNames[0]} 方面存在显著困难${watch?`，另有 ${watch} 个方面需关注`:''}，其他方面基本在正常范围`;
+    else if(watch>=3)qLine=`从问卷行为评估看，孩子整体发展较好，但 ${watchNames.join('、')} 等方面存在轻度困难，需要提前干预`;
+    else qLine=`从问卷行为评估看，孩子整体发展状况良好，大部分维度在正常范围内`;
+    parts.push(qLine+'。');
+  }else{parts.push('问卷评估尚未生成，无法形成完整综合说明。');}
+  if(reading){
+    let cs=reading.test.curve_summary,ac=reading.test.ac_bc_relation;
+    let zTxt=[];
+    for(let z of ['z1','z2','z3']){
+      let cz=reading.test.zones[z]||{};
+      let alertTxt=((cz.left&&cz.left!=='normal')?'左'+zoneCn(cz.left):'')+((cz.right&&cz.right!=='normal')?'右'+zoneCn(cz.right):'');
+      if(alertTxt)zTxt.push((z==='z1'?'Z1低频':(z==='z2'?'Z2中频':'Z3高频'))+alertTxt);
+    }
+    let cLine=`听力曲线解读显示，曲线呈${cnLt('shape',cs.shape)}，左右耳${cnLt('balance',cs.balance)}、${cnLt('symmetry',cs.symmetry)}，左耳${cnLt('acbc',ac.left)}、右耳${cnLt('acbc',ac.right)}`;
+    if(zTxt.length)cLine+=`，其中 ${zTxt.join('、')} 需关注`;
+    parts.push(cLine+'。');
+  }
+  // 印证/差异总结句
+  if(r&&reading){
+    if(out.confirms.length&&!out.conflicts.length)parts.push(`问卷与曲线在 ${out.confirms.length} 个方面相互印证（${out.confirms.map(x=>x.title.split(' ')[0]).join('、')}），未发现明显矛盾，整体评估一致性高。`);
+    else if(out.confirms.length&&out.conflicts.length)parts.push(`问卷与曲线在 ${out.confirms.length} 个方面相互印证，同时在 ${out.conflicts.length} 个方面存在差异（${out.conflicts.map(x=>x.title.split(' ')[0]).join('、')}），差异部分建议结合实际情况进一步核实。`);
+    else if(out.conflicts.length)parts.push(`问卷与曲线未出现明显的交叉印证项，存在 ${out.conflicts.length} 个方面的信息差异，建议按"以实际情况为准"的原则逐一核实后推进。`);
+    else parts.push(`问卷与曲线评估均未提示明显异常，整体一致性良好。`);
+  }
+  if(trs.length)parts.push(out.tBrief);
+  // 结论句（下一步）
+  if(r){
+    let nextP=out.next&&out.next.program?out.next.program:'';
+    parts.push(`综合来看，训练可按 ${r.ser} 系列${nextP?('，下一步从 '+nextP+' 开始'):''}推进${out.safety.length&&out.safety[0].level==='red'?'，但在处理安全警示前暂缓':''}。`);
+  }
+  out.summary=parts.join('');
+  // ---------- 下一步程序（结合训练历史推进） ----------
+  if(r){
+    let order=r.ser==='SR'?['SR0','SR1','SR2']:['ER0','ER1','ER2','ER3','ER4','ER5'];
+    if(ongoingList.length){
+      out.next={program:ongoingList[0],ongoing:true,basis:`当前 ${ongoingList[0]} 进行中，建议完成该程序（教材：每程序14天、每天4轨），完成1-2个程序后复测评估。`};
+    }else{
+      let nextP=order.find(p=>!doneList.includes(p));
+      if(nextP){
+        let prevDone=order.filter(p=>doneList.includes(p));
+        let basis=prevDone.length?`已完成 ${prevDone.join('、')}，按一级教材程序顺序推进至 ${nextP}。`:`尚无已完成程序，按教材从起始程序 ${nextP} 开始（${r.ser==='SR'?'敏感人群谨慎起步':'一般人群'}）。`;
+        out.next={program:nextP,ongoing:false,basis};
+      }else{
+        out.next={program:null,allDone:true,basis:`已完成 ${r.ser} 系列全部程序（${order.join('、')}），建议复测评估后重新规划训练周期。`};
+      }
+    }
+    let dur=r.dur;
+    out.durTxt=`单轨 ${dur.minutes} 分钟（每日${dur.dailyTotal}分钟，${dur.programTotal}/程序）· ${dur.note} ｜ 休息间隔：第1-2程序间约1个月，第2-3程序间1.5-2个月，第3-4程序间2-4个月`;
+  }
+  // ---------- 安全警示合并（问卷+曲线，红色置顶） ----------
+  let saf=[];
+  if(r&&r.saf)saf.push(...r.saf.map(s=>({src:'问卷',level:s.level,label:s.label,action:s.action})));
+  if(reading)(reading.safety_alerts||[]).forEach(s=>{if(!saf.some(x=>x.label===s.label))saf.push({src:'曲线',level:s.level,label:s.label,action:s.detail||''})});
+  saf.sort((a,b)=>(a.level==='red'?-1:0)-(b.level==='red'?-1:0));
+  out.safety=saf;
+  // ---------- 复测建议 ----------
+  if(r){
+    if(ongoingList.length)out.retest='当前程序完成后建议复测（重新填写SR/ER问卷），对比训练前后变化。';
+    else if(doneList.length>=1)out.retest='已有训练记录，建议现在复测评估（新填SR/ER问卷生成独立记录），与上次评估对比。';
+    else out.retest='建议完成第1个程序后复测，训练1-2个程序后对比雷达图变化。';
+  }
+  return out;
+}
+function renderComboBlock(arc){
+  let c=comboEngine(arc),s=c.sources;
+  let srcHtml=`<span style="color:${s.questionnaire?'var(--green-600)':'var(--gray-400)'}">${s.questionnaire?'✓':'✗'} 问卷评估</span> <span style="color:var(--gray-400)">·</span> <span style="color:${s.curve?'var(--green-600)':'var(--gray-400)'}">${s.curve?'✓':'✗'} 曲线解读</span> <span style="color:var(--gray-400)">·</span> <span style="color:${s.training?'var(--green-600)':'var(--gray-400)'}">${s.training?'✓':'✗'} 训练记录</span>`;
+  // 曲线图插图：所有含曲线图的听力测试 → 只保留长测试 → 按日期从新到旧排列并标注
+  let lts=(arc.lts||[]).filter(x=>x.curveData&&x.curveData.length);
+  let imgs=[];
+  if(lts.length){
+    lts=[...lts].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    imgs=lts.map((lt,li)=>{
+      let g=groupBySheet(lt.curveData||[]);
+      // 只保留长测试 sheet（Long/长；排除 Short/短）
+      let sheets=Object.keys(g).filter(k=>/long|长/i.test(k)&&!/short|短/i.test(k));
+      if(!sheets.length)return'';
+      let dateTxt=lt.date||'日期未知';
+      let nameTxt=lt.name?(' · '+lt.name):'';
+      let body=sheets.map(k=>{
+        let row=g[k].map((img,j)=>{
+          let ear=earLabel(img,j,g[k].length);
+          return`<div style="flex:1;min-width:180px"><div style="font-size:12px;color:var(--gray-400);margin-bottom:4px">${ear} · ${dateTxt}</div><img src="${img.b64}" style="width:100%;border:1px solid #e5e7eb;border-radius:6px"></div>`;
+        }).join('');
+        return`<div style="margin-bottom:8px"><div style="font-size:12px;font-weight:500;color:var(--gray-600);margin-bottom:4px">${k}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${row}</div></div>`;
+      }).join('');
+      return`<div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed #e5e7eb"><div style="font-size:13px;font-weight:600;color:var(--blue-800);margin-bottom:8px">📅 ${dateTxt}${nameTxt}${li===0?' <span style="color:var(--green-600);font-size:11px;font-weight:400">（最新）</span>':''}</div>${body}</div>`;
+    }).filter(Boolean);
+  }
+  // ✅ 相互印证
+  let confHtml=c.confirms.length?c.confirms.map(x=>`<div style="padding:10px 14px;border:1px solid #bbf7d0;border-radius:8px;margin-bottom:8px;background:#f0fdf4">
+    <p style="font-size:13px;font-weight:500;color:#166534;margin-bottom:4px">✅ ${x.title}</p>
+    <p style="font-size:12px;line-height:1.7;color:var(--gray-700)"><b>问卷：</b>${x.q}</p>
+    <p style="font-size:12px;line-height:1.7;color:var(--gray-700)"><b>曲线：</b>${x.c}</p>
+    ${x.explain?`<p style="font-size:12px;line-height:1.6;color:var(--gray-600)">💡 ${x.explain}</p>`:''}
+    <p style="font-size:12px;line-height:1.6;color:var(--gray-600)">${x.note}</p>
+  </div>`).join(''):'<p style="font-size:13px;color:var(--gray-400)">问卷与曲线未出现明显的交叉印证项（差异见下方"信息差异"）。</p>';
+  // ⚠️ 信息差异 · 待核实
+  let confHtml2=c.conflicts.length?c.conflicts.map(x=>`<div style="padding:10px 14px;border:1px solid #fde68a;border-radius:8px;margin-bottom:8px;background:#fffbeb">
+    <p style="font-size:13px;font-weight:500;color:#92400e;margin-bottom:4px">⚠️ ${x.title}</p>
+    <p style="font-size:12px;line-height:1.7;color:var(--gray-700)"><b>问卷：</b>${x.q}</p>
+    <p style="font-size:12px;line-height:1.7;color:var(--gray-700)"><b>曲线：</b>${x.c}</p>
+    ${x.explain?`<p style="font-size:12px;line-height:1.6;color:var(--gray-600)">💡 ${x.explain}</p>`:''}
+    ${x.ask?`<p style="font-size:12px;line-height:1.6;color:var(--gray-600);margin-top:2px">💬 ${x.ask}</p>`:''}
+  </div>`).join(''):'<p style="font-size:13px;color:var(--gray-400)">未发现明显矛盾，问卷与曲线相互印证良好。</p>';
+  let safHtml=c.safety.length?c.safety.map(x=>`<div class="safe ${x.level==='red'?'safe-r':'safe-y'}">${x.level==='red'?'🔴':'🟡'} <b>[${x.src}] ${x.label}</b>：${x.action}</div>`).join(''):'<p style="font-size:13px;color:var(--gray-400)">无安全警示</p>';
+  let nextHtml=c.next?(c.next.program?`<p style="font-size:14px;font-weight:600">${c.next.program}${c.next.ongoing?' <span style="color:var(--amber-600);font-size:12px;font-weight:400">（进行中，建议完成后再推进）</span>':''}</p><p style="font-size:12px;color:var(--gray-600);margin-top:2px">${c.next.basis}</p>`:`<p style="font-size:14px">${c.next.basis}</p>`):'<p style="font-size:13px;color:var(--gray-400)">请先生成问卷评估报告</p>';
+  let dataBlock=`<details style="margin-top:14px"><summary style="font-size:13px;color:var(--blue-800);cursor:pointer;font-weight:500">📋 数据参考（三视角原始摘要，供核对）</summary>
+    <p style="font-size:12px;line-height:1.8;color:var(--gray-600);margin-top:8px">${c.qBrief}</p>
+    <p style="font-size:12px;line-height:1.8;color:var(--gray-600)">${c.cBrief}</p>
+    <p style="font-size:12px;line-height:1.8;color:var(--gray-600)">${c.tBrief}</p>
+    ${c.series?`<p style="font-size:12px;line-height:1.8;color:var(--gray-600)">系列：${c.series.text}</p>`:''}</details>`;
+  return `<div class="card"><h2>综合建议引擎（三源整合）</h2>
+    <p style="font-size:12px;color:var(--gray-400);margin-bottom:10px">数据源：${srcHtml} ｜ 结果仅供训练师参考 ｜ 问卷与曲线相互印证、以实际情况为准</p>
+    <div class="rpt-s" style="margin-bottom:12px"><h3>📌 综合评估说明</h3><p style="font-size:14px;line-height:1.9;padding:12px 16px;background:var(--blue-50);border-radius:var(--radius-sm)">${c.summary}</p></div>
+    <div class="rpt-s" style="margin-bottom:12px"><h3>✅ 相互印证</h3>${confHtml}</div>
+    <div class="rpt-s" style="margin-bottom:12px"><h3>⚠️ 信息差异 · 待核实</h3>${confHtml2}</div>
+    ${imgs.length?`<div class="rpt-s" style="margin-bottom:12px"><h3>🖼️ 听力曲线图（插图）</h3>${imgs.join('')}</div>`:''}
+    <div class="rpt-s" style="margin-bottom:12px"><h3>🎯 下一步训练建议</h3>${nextHtml}<p style="font-size:13px;margin-top:6px"><b>时长与节奏：</b>${c.durTxt||'—'}</p><p style="font-size:13px;margin-top:4px"><b>复测：</b>${c.retest||'—'}</p></div>
+    <div class="rpt-s" style="margin-bottom:12px"><h3>⚠️ 安全警示（问卷+曲线合并）</h3>${safHtml}</div>
+    ${dataBlock}
+  </div>`;
+}
+
+function renderLTBlock(arc){
+  let lts=arc.lts||[];
+  let html=`<div class="card"><h2>听力测试（Tomatis Listening Test）</h2>`;
+  // 已保存的记录
+  if(lts.length){
+    html+=lts.map((lt,i)=>`<div style="padding:10px 0;border-bottom:1px solid #f0f0f0">
+      <div style="font-size:14px;font-weight:500">${lt.name||'听力测试'} · ${lt.date||'日期未知'}</div>
+      <div style="font-size:12px;color:var(--gray-400);margin-top:2px">${lt.curveFile?('曲线文件已存档'+lt.curveFile):'未上传曲线'}${lt.reading?(' ｜ 解读结果已导入'):' ｜ 未导入解读结果'}</div>
+      ${lt.reading?`<div style="font-size:12px;color:var(--gray-400);margin-top:4px">解读摘要：${lt.reading.test.curve_summary.shape_meaning?('形态：'+lt.reading.test.curve_summary.shape_meaning):('形态：'+cnLt('shape',lt.reading.test.curve_summary.shape))} ｜ ${lt.reading.test.ac_bc_relation.right_meaning?('右耳：'+lt.reading.test.ac_bc_relation.right_meaning):('右耳AC/BC：'+cnLt('acbc',lt.reading.test.ac_bc_relation.right))} ｜ 系列倾向：${seriesCn(lt.reading.recommendation.series_hint)}</div>`:''}
+      <div class="mt-2" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="showLTCurve(${i})">查看曲线图</button>
+        ${lt.reading?`<button class="btn btn-outline btn-sm" onclick="showLTReading(${i})">查看解读详情</button>`:''}
+        <button class="btn btn-outline btn-sm" onclick="delLT(${i})">删除</button>
+      </div>
+    </div>`).join('');
+  }
+  html+=`<div class="mt-2" style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-primary btn-sm" onclick="showLTUpload()">＋ 新增听力测试</button>
+    <button class="btn btn-outline btn-sm" onclick="importLTReading()">导入解读结果 JSON</button>
+    ${lts.length>=2?`<button class="btn btn-outline btn-sm" onclick="showLTCompare()">对比两次曲线</button>`:''}
+  </div></div>`;
+  return html;
+}
+function showLTUpload(){
+  document.getElementById('view').innerHTML=`<div class="card"><h2>新增听力测试</h2>
+    <div class="form-g"><label>测试名称/描述</label><input id="ltname" placeholder="如：初次听力测试 / 训练后复测"></div>
+    <div class="form-g"><label>测试日期</label><input id="ltdate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div class="form-g"><label>上传曲线文件（Excel，可包含左右耳曲线图）</label><input id="ltfile" type="file" accept=".xlsx,.xls"></div>
+    <p style="font-size:12px;color:var(--gray-400);margin-bottom:12px">曲线文件将存档在本机。曲线解读由联网电脑上的解读智能体完成，结果通过"导入解读结果 JSON"导入。</p>
+    <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">取消</button><button class="btn btn-primary" onclick="saveLTUpload()">保存听力测试</button></div></div>`;
+}
+function saveLTUpload(){
+  let a=getA(state.archiveId),name=document.getElementById('ltname').value.trim()||'听力测试',date=document.getElementById('ltdate').value;
+  let f=document.getElementById('ltfile').files[0];
+  let lt={id:'lt'+Date.now(),name,date,curveFile:f?f.name:null,curveData:null,reading:null};
+  let lts=a.lts||[];lts.push(lt);updA(state.archiveId,{lts:lts});
+  if(f&&/\.xlsx?$/i.test(f.name)){
+    extractExcelImages(f).then(imgs=>{
+      let a2=getA(state.archiveId),lts2=a2.lts||[];
+      let t=lts2.find(x=>x.id===lt.id);
+      if(t)t.curveData=imgs;
+      updA(state.archiveId,{lts:lts2});
+      viewArchive(state.archiveId);
+      alert(imgs.length?('已保存，从Excel中提取到 '+imgs.length+' 张曲线图。曲线解读请用联网电脑完成，结果通过"导入解读结果JSON"导入。'):('已保存。未能从该Excel提取到嵌入图片（可能不含图片）。曲线解读仍可通过JSON导入。'));
+    }).catch(err=>{
+      viewArchive(state.archiveId);
+      alert('已保存。曲线图片提取失败：'+err.message+'（解读结果仍可通过JSON导入）');
+    });
+  }else{
+    viewArchive(state.archiveId);
+    alert('听力测试已保存。曲线解读请用联网电脑的解读智能体完成，结果通过"导入解读结果JSON"导入。');
+  }
+}
+function extractExcelImages(file){
+  return JSZip.loadAsync(file).then(zip=>parseSheetImages(zip));
+}
+async function parseSheetImages(zip){
+  // 解析 sheet 名列表 与 sheet rId -> worksheet 路径
+  let sheetNames=[],sheetRels={};
+  try{
+    let wbXml=await zip.file('xl/workbook.xml').async('string');
+    for(let m of wbXml.matchAll(/<sheet[^>]*name="([^"]*)"[^>]*r:id="(rId\d+)"/g))sheetNames.push({name:m[1],rid:m[2]});
+    let wbRels=await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    for(let m of wbRels.matchAll(/<Relationship[^>]*Id="(rId\d+)"[^>]*Target="([^"]+)"/g)){
+      if(/worksheet/i.test(m[2]))sheetRels[m[1]]=m[2].replace(/^\.\.\//,'xl/');
+    }
+  }catch(e){}
+  let out=[];
+  for(let si=0;si<sheetNames.length;si++){
+    let sn=sheetNames[si];
+    let wsPath=sheetRels[sn.rid]||('xl/worksheets/sheet'+(si+1)+'.xml');
+    let imgs=await parseSheetImagesOf(zip,wsPath);
+    imgs.forEach(img=>{img.sheet=sn.name;out.push(img)});
+  }
+  // 兜底：链路解析失败时直接遍历 media
+  if(!out.length){
+    let keys=Object.keys(zip.files).filter(k=>/^xl\/media\/.+\.(png|jpe?g|gif)$/i.test(k)).sort();
+    for(let k of keys){
+      let blob=await zip.file(k).async('blob');
+      let b64=await blobToB64(blob);
+      out.push({name:k.split('/').pop(),b64,sheet:null});
+    }
+  }
+  return out;
+}
+async function parseSheetImagesOf(zip,wsPath){
+  let wsXml='';
+  try{wsXml=await zip.file(wsPath).async('string')}catch(e){return[]}
+  let dm=wsXml.match(/<drawing[^>]*r:id="(rId\d+)"/);
+  if(!dm)return[];
+  // worksheet rels -> drawing 路径
+  let wsRelsPath=wsPath.replace(/worksheets\//,'worksheets/_rels/').replace(/\.xml$/,'.xml.rels');
+  let drPath=null;
+  try{
+    let relsXml=await zip.file(wsRelsPath).async('string');
+    let rm=relsXml.match(new RegExp('<Relationship[^>]*Id="'+dm[1]+'"[^>]*Target="([^"]+)"'));
+    if(rm)drPath=rm[1].replace(/^\.\.\//,'xl/');
+  }catch(e){}
+  if(!drPath){
+    let idx=wsPath.match(/sheet(\d+)/);
+    if(idx)drPath='xl/drawings/drawing'+idx[1]+'.xml';
+  }
+  if(!drPath)return[];
+  let drXml='';
+  try{drXml=await zip.file(drPath).async('string')}catch(e){return[]}
+  let blips=[...drXml.matchAll(/<a:blip[^>]*r:embed="(rId\d+)"/g)].map(m=>m[1]);
+  if(!blips.length)return[];
+  let drRelsPath=drPath.replace(/drawings\//,'drawings/_rels/').replace(/\.xml$/,'.xml.rels');
+  let mediaMap={};
+  try{
+    let relsXml=await zip.file(drRelsPath).async('string');
+    for(let m of relsXml.matchAll(/<Relationship[^>]*Id="(rId\d+)"[^>]*Target="([^"]+)"/g)){
+      if(/media\//i.test(m[2]))mediaMap[m[1]]=m[2].replace(/^\.\.\//,'xl/');
+    }
+  }catch(e){}
+  let out=[];
+  for(let rid of blips){
+    let mediaPath=mediaMap[rid];
+    if(!mediaPath)continue;
+    try{
+      let blob=await zip.file(mediaPath).async('blob');
+      let b64=await blobToB64(blob);
+      out.push({name:mediaPath.split('/').pop(),b64,sheet:null});
+    }catch(e){}
+  }
+  return out;
+}
+function blobToB64(blob){
+  return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
+}
+function loadDemoReading(){
+  let data=DEMO_READING;
+  let errs=validateReading(data);
+  if(errs.length){alert('内置示例数据校验失败：\n- '+errs.join('\n- '));return}
+  let a=getA(state.archiveId);
+  let lts=a.lts||[];
+  if(!lts.length){lts.push({id:'lt'+Date.now(),name:'听力测试',date:data.patient.test_date||'',curveFile:null,curveData:null,reading:data})}
+  else{lts[lts.length-1].reading=data}
+  updA(state.archiveId,{lts:lts});
+  alert('已加载内置示例解读结果到'+a.name+'（可点档案里的"查看解读详情"查看效果）');
+  viewArchive(state.archiveId);
+}
+
+function importLTReading(){
+  document.getElementById('view').innerHTML=`<div class="card"><h2>导入解读结果</h2>
+    <p style="font-size:12px;color:var(--gray-400);margin-bottom:12px">选择U盘中的解读结果JSON文件（命名约定：Tomatis解读_客户名_日期.json）。系统将校验格式后存入档案。</p>
+    <div class="form-g"><label>解读结果文件</label><input id="rdfile" type="file" accept=".json,application/json"></div>
+    <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">取消</button><button class="btn btn-primary" onclick="doImportLTReading()">导入并校验</button><button class="btn btn-outline btn-sm" onclick="loadDemoReading()">使用内置示例</button></div></div>`;
+}
+function doImportLTReading(){
+  let f=document.getElementById('rdfile').files[0];
+  if(!f){alert('请选择JSON文件');return}
+  let reader=new FileReader();
+  reader.onload=function(e){
+    let data;
+    try{data=JSON.parse(e.target.result)}
+    catch(err){alert('该文件不是有效的 JSON 格式：'+err.message);return}
+    let errs=validateReading(data);
+    if(errs.length){alert('格式校验失败，请对照契约修正后重试：\n- '+errs.join('\n- '));return}
+    let a=getA(state.archiveId);
+    let lts=a.lts||[];
+    // 关联到最新一条听力测试，无则新建
+    if(!lts.length){lts.push({id:'lt'+Date.now(),name:'听力测试',date:(data.patient&&data.patient.test_date)||'',curveFile:null,curveData:null,reading:data})}
+    else{lts[lts.length-1].reading=data}
+    updA(state.archiveId,{lts:lts});
+    alert('解读结果导入成功：'+(data.patient&&data.patient.name)+' · '+(data.recommendation&&data.recommendation.series_hint));
+    viewArchive(state.archiveId);
+  };
+  reader.readAsText(f);
+}
+function validateReading(d){
+  let errs=[];
+  if(!d||typeof d!=='object')return['文件不是有效的解读结果对象（JSON 顶层必须是对象）'];
+  if(!['1.0','1.1'].includes(d.format_version))errs.push('format_version 必须为 1.0 或 1.1');
+  if(!d.patient||typeof d.patient!=='object'||!d.patient.name)errs.push('缺少 patient.name（客户姓名）');
+  if(!d.test||typeof d.test!=='object'){errs.push('缺少 test 对象（曲线解读主体）');return errs}
+  let cs=d.test.curve_summary,ac=d.test.ac_bc_relation;
+  if(!cs)errs.push('缺少 test.curve_summary（曲线整体评估）');
+  else{
+    // 形态：英文+中文+模糊匹配，自动归一化为英文键
+    let shapeMap={ideal:'ideal',rising:'rising',dropping:'dropping',flat:'flat',
+      '上升型':'rising','上升过快':'rising','上升（过快）':'rising','上升':'rising','升高':'rising','上扬':'rising','过快上升':'rising',
+      '下降型':'dropping','下降':'dropping','缓降':'dropping','急降':'dropping','下降趋势':'dropping','下滑':'dropping','走低':'dropping','偏低':'dropping','偏低型':'dropping',
+      '平坦型':'flat','平坦':'flat','平稳':'flat','平稳型':'flat','平的':'flat','水平':'flat','稳定':'flat','稳定型':'flat',
+      '理想型':'ideal','理想':'ideal','理想曲线':'ideal','理想形态':'ideal',
+      'idealistic':'ideal','ascending':'rising','increasing':'rising','incline':'rising','inclining':'rising','rising fast':'rising','rising rapidly':'rising',
+      'declining':'dropping','decreasing':'dropping','falling':'dropping','decline':'dropping','decreased':'dropping','low':'dropping','decline trend':'dropping',
+      'level':'flat','stable':'flat','steady':'flat','horizontal':'flat','flatness':'flat','plateau':'flat'};
+    // 字符串标准化：去下划线/连字符/空格 → 小写（应对"right_ascending_left_irregular"这种复合描述）
+    let normalized=shapeMap[cs.shape];
+    if(normalized===undefined){
+      let s=String(cs.shape||'').toLowerCase().replace(/[_\-\s,，、]+/g,'');
+      // 优先级：dropping > rising > flat > ideal（下降型通常是最严重的）
+      if(/下降|降低|下滑|走低|偏低|跌|dropping|decline|drop|fall|decreased|low/i.test(s))normalized='dropping';
+      else if(/上升|升高|上扬|升起|ascending|ascend|rising|rise|increas|incline|high/i.test(s)&&!/ideal/i.test(s))normalized='rising';
+      else if(/平|平坦|水平|稳定|flat|level|stable|steady|horizontal|plateau|irregular/i.test(s))normalized='flat';
+      else if(/理[想想]|ideal/i.test(s))normalized='ideal';
+    }
+    if(normalized!==undefined)cs.shape=normalized;
+    else errs.push('curve_summary.shape 非法（"'+cs.shape+'"无法识别；建议用 ideal/rising/dropping/flat 或中文 理想型/上升型/下降型/平坦型 等）');
+    if(d.format_version==='1.1'&&!cs.shape_meaning)errs.push('v1.1 缺少 curve_summary.shape_meaning（形态中文解读）');
+  }
+  if(!ac)errs.push('缺少 test.ac_bc_relation（AC/BC 关系）');
+  else{
+    // AC/BC 案例：英文 case1-6 / 中文别名均接受，自动归一化
+    let caseMap={case1:'case1',case2:'case2',case3:'case3',case4:'case4',case5:'case5',case6:'case6',
+      '关系和谐':'case1','和谐':'case1','骨导偏高':'case2','骨导过高':'case2',
+      '气导下降·骨导正常':'case3','气导整体下降·骨导正常':'case3','气导整体下降':'case3',
+      '气导部分下降·骨导正常':'case4','气导部分下降':'case4',
+      '气导正常·骨导偏低':'case5','骨导偏低':'case5','气导正常·骨导过低':'case5',
+      '气导骨导均部分下降':'case6','气导骨导均下降':'case6'};
+    if(caseMap[ac.left]!==undefined)ac.left=caseMap[ac.left];
+    else if(!['case1','case2','case3','case4','case5','case6'].includes(ac.left))errs.push('ac_bc_relation.left 枚举非法（应为 case1-case6）');
+    if(caseMap[ac.right]!==undefined)ac.right=caseMap[ac.right];
+    else if(!['case1','case2','case3','case4','case5','case6'].includes(ac.right))errs.push('ac_bc_relation.right 枚举非法（应为 case1-case6）');
+    if(d.format_version==='1.1'&&(!ac.left_meaning||!ac.right_meaning))errs.push('v1.1 缺少 ac_bc_relation 的 meaning 解读（左右耳中文解读）');
+  }
+  // zones 归一化：容忍复合描述/中文（如 attenuated_ac、ac_bc_separation_mid_high、sensitive_mid）
+  let zn0=d.test.zones||{};
+  for(let z of ['z1','z2','z3']){
+    let zz=zn0[z]||{};
+    for(let side of ['left','right']){
+      if(zz[side]!==undefined&&zz[side]!==null&&zz[side]!==''){
+        let nv=normalizeZone(zz[side]);
+        if(nv)zz[side]=nv;
+      }
+    }
+  }
+  if(!d.safety_alerts||!Array.isArray(d.safety_alerts))errs.push('safety_alerts 必须为数组');
+  if(!d.recommendation||!['SR','ER','both'].includes(d.recommendation.series_hint))errs.push('recommendation.series_hint 枚举非法（应为 SR/ER/both）');
+  if(d.format_version==='1.1'&&(!d.interpretation||!d.interpretation.summary))errs.push('v1.1 缺少 interpretation.summary（综合解读段落）');
+  return errs;
+}
+function showLTCompare(){
+  let a=getA(state.archiveId),lts=a.lts||[];
+  if(lts.length<2){alert('至少需要两次听力测试才能对比');return}
+  let items=lts.map((lt,i)=>`<label style="display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:13px;cursor:pointer"><input type="checkbox" id="ltc_${i}" value="${i}" style="width:16px;height:16px"> ${lt.name||'听力测试'} · ${lt.date||'日期未知'}（${(lt.curveData||[]).length}张图${lt.reading?' · 已解读':''}）</label>`).join('');
+  document.getElementById('view').innerHTML=`<div class="card"><h2>对比听力曲线</h2><p style="font-size:12px;color:var(--gray-400);margin-bottom:8px">勾选两次测试，同一耳的曲线上下排列，直观对比左右耳的变化。</p>${items}<div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">取消</button><button class="btn btn-primary" onclick="doLTCompare()">对比选中的两次</button></div></div>`;
+}
+function doLTCompare(){
+  let a=getA(state.archiveId),lts=a.lts||[],sel=[];
+  lts.forEach((x,i)=>{let el=document.getElementById('ltc_'+i);if(el&&el.checked)sel.push(i)});
+  if(sel.length!==2){alert('请勾选恰好两次测试');return}
+  showLTCompareView(sel[0],sel[1]);
+}
+function analyzeCurveDiff(r1,r2){
+  let rows=[],imp=0,unch=0,att=0;
+  let push=(item,v1,v2,chg)=>{rows.push({item,v1,v2,chg});if(chg==='改善')imp++;else if(chg==='无变化')unch++;else att++};
+  let same=(a,b)=>a===b;
+  let c1=r1.test.curve_summary,c2=r2.test.curve_summary;
+  push('曲线形态',cnLt('shape',c1.shape),cnLt('shape',c2.shape),same(c1.shape,c2.shape)?'无变化':(c1.shape==='dropping'&&c2.shape!=='dropping'?'改善':(c2.shape==='dropping'&&c1.shape!=='dropping'?'注意':'变化')));
+  push('左右平衡',cnLt('balance',c1.balance),cnLt('balance',c2.balance),same(c1.balance,c2.balance)?'无变化':(c2.balance==='balanced'?'改善':'注意'));
+  push('左右对称',cnLt('symmetry',c1.symmetry),cnLt('symmetry',c2.symmetry),same(c1.symmetry,c2.symmetry)?'无变化':(c2.symmetry==='symmetric'?'改善':'注意'));
+  let a1=r1.test.ac_bc_relation,a2=r2.test.ac_bc_relation;
+  let acbcChg=(a,b)=>same(a,b)?'无变化':(b==='case1'?'改善':(a==='case1'?'注意':'变化'));
+  push('左耳AC/BC',cnLt('acbc',a1.left),cnLt('acbc',a2.left),acbcChg(a1.left,a2.left));
+  push('右耳AC/BC',cnLt('acbc',a1.right),cnLt('acbc',a2.right),acbcChg(a1.right,a2.right));
+  let z1=r1.test.zones||{},z2=r2.test.zones||{};
+  let zName={z1:'Z1（前庭身体）',z2:'Z2（语言）',z3:'Z3（能量）'};
+  for(let z of ['z1','z2','z3']){
+    for(let side of ['left','right']){
+      let va=(z1[z]||{})[side],vb=(z2[z]||{})[side];
+      let chg=same(va,vb)?'无变化':(vb==='normal'?'改善':(va==='normal'?'注意':'变化'));
+      push((zName[z]+'·'+(side==='left'?'左':'右')),zoneCn(va),zoneCn(vb),chg);
+    }
+  }
+  let an1=r1.test.analytics||{},an2=r2.test.analytics||{};
+  let n1=an1.spatialization_errors,n2=an2.spatialization_errors;
+  if(n1&&n2){
+    let s1=n1.bc+n1.ac,s2=n2.bc+n2.ac;
+    push('空间定位错误',s1+'次',s2+'次',s2<s1?'改善':(s2===s1?'无变化':'注意'));
+  }
+  let sel1=an1.selectivity,sel2=an2.selectivity;
+  if(sel1&&sel2){
+    for(let side of ['left','right']){
+      push('选择性·'+(side==='left'?'左':'右'),cnLt('selectivity',sel1[side]),cnLt('selectivity',sel2[side]),same(sel1[side],sel2[side])?'无变化':(sel2[side]==='open'?'改善':'注意'));
+    }
+  }
+  let sa1=r1.safety_alerts||[],sa2=r2.safety_alerts||[];
+  let red1=sa1.filter(x=>x.level==='red').map(x=>x.label),red2=sa2.filter(x=>x.level==='red').map(x=>x.label);
+  let yel1=sa1.filter(x=>x.level==='yellow').length,yel2=sa2.filter(x=>x.level==='yellow').length;
+  if(red1.length||red2.length){
+    let chg=red1.length&&!red2.length?'改善':(!red1.length&&red2.length?'注意':'无变化');
+    push('红色警示',red1.length?red1.join('、'):'无',red2.length?red2.join('、'):'无',chg);
+  }
+  if(yel1||yel2)push('黄色警示',yel1+'条',yel2+'条',yel2<yel1?'改善':(yel2===yel1?'无变化':'注意'));
+  // 总体结论
+  let parts=[];
+  parts.push(`两次曲线解读对比：${imp} 项改善、${unch} 项无变化${att?('、'+att+' 项需注意'):''}。`);
+  if(imp>att)parts.push('整体呈改善趋势，训练方向可继续推进。');
+  else if(att>imp)parts.push('部分指标出现退步，建议暂缓推进，评估训练执行（时长/频率/中断）与休息睡眠等因素。');
+  else parts.push('整体变化不明显，建议维持当前方案并继续观察。');
+  if(red1.length&&!red2.length)parts.push('初次存在的红色警示（'+red1.join('、')+'）已消失，可安心推进训练。');
+  if(!red1.length&&red2.length)parts.push('⚠️ 复测出现新的红色警示（'+red2.join('、')+'），训练前必须先处理。');
+  let kf1=r1.interpretation&&r1.interpretation.key_findings?r1.interpretation.key_findings:[];
+  let kf2=r2.interpretation&&r2.interpretation.key_findings?r2.interpretation.key_findings:[];
+  let adv=[];
+  if(imp>=att)adv.push('曲线指标整体改善，建议按训练历史推进下一程序，并在完成1-2个程序后复测问卷评估。');
+  else adv.push('曲线部分指标需关注：① 检查训练执行情况（时长/频率/中断）；② 关注休息与睡眠；③ 必要时复测听力确认。');
+  if(red2.length)adv.push('请先处理红色警示（转介ENT等）后再安排训练。');
+  return{rows,summary:parts.join(' '),kf1,kf2,advice:adv.join(' '),imp,att};
+}
+function renderDiffBlock(d,lt1,lt2){
+  let rowHtml=d.rows.map(r=>{
+    let st=r.chg==='改善'?'color:var(--green-600);font-weight:500':(r.chg==='注意'?'color:#c0392b;font-weight:500':'color:var(--gray-400)');
+    return`<tr><td style="padding:6px 10px;font-size:13px;border-bottom:1px solid #f0f0f0">${r.item}</td><td style="padding:6px 10px;font-size:13px;border-bottom:1px solid #f0f0f0;text-align:center;color:var(--gray-600)">${r.v1}</td><td style="padding:6px 10px;font-size:13px;border-bottom:1px solid #f0f0f0;text-align:center;font-weight:500">${r.v2}</td><td style="padding:6px 10px;font-size:13px;border-bottom:1px solid #f0f0f0;text-align:center;${st}">${r.chg}</td></tr>`;
+  }).join('');
+  let kfHtml='';
+  if(d.kf1.length||d.kf2.length){
+    kfHtml=`<div class="mt-2" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
+      <div style="flex:1;min-width:220px"><p style="font-size:13px;font-weight:500;color:var(--blue-800);margin-bottom:4px">初次主要发现</p><ul style="font-size:12px;line-height:1.7;padding-left:18px;color:var(--gray-600)">${d.kf1.map(x=>`<li>${x}</li>`).join('')||'<li style="list-style:none">—</li>'}</ul></div>
+      <div style="flex:1;min-width:220px"><p style="font-size:13px;font-weight:500;color:var(--blue-800);margin-bottom:4px">复测主要发现</p><ul style="font-size:12px;line-height:1.7;padding-left:18px;color:var(--gray-600)">${d.kf2.map(x=>`<li>${x}</li>`).join('')||'<li style="list-style:none">—</li>'}</ul></div>
+    </div>`;
+  }
+  return`<div class="card"><h2>听力曲线对比分析</h2>
+    <p style="font-size:14px;line-height:1.8;padding:12px 16px;background:var(--blue-50);border-radius:var(--radius-sm);margin-bottom:10px">${d.summary}</p>
+    <table style="width:100%;border-collapse:collapse"><thead><tr style="background:#f8fafc"><th style="padding:8px 10px;font-size:12px;text-align:left;color:var(--gray-600)">指标</th><th style="padding:8px 10px;font-size:12px;text-align:center;color:var(--gray-600)">${lt1.name||'初次'}</th><th style="padding:8px 10px;font-size:12px;text-align:center;color:var(--gray-600)">${lt2.name||'复测'}</th><th style="padding:8px 10px;font-size:12px;text-align:center;color:var(--gray-600)">变化</th></tr></thead><tbody>${rowHtml}</tbody></table>
+    ${kfHtml}
+    ${d.advice?`<p style="font-size:13px;line-height:1.7;margin-top:12px;padding:10px 12px;background:#f8fafc;border-radius:6px"><b>训练参考：</b>${d.advice}</p>`:''}
+  </div>`;
+}
+
+function showLTCompareView(i1,i2){
+  let a=getA(state.archiveId),lts=a.lts||[];
+  let lt1=lts[i1],lt2=lts[i2];
+  if(!lt1||!lt2){alert('记录不存在');return}
+  let g1=groupBySheet(lt1.curveData||[]),g2=groupBySheet(lt2.curveData||[]);
+  let allSheets=[...new Set([...Object.keys(g1),...Object.keys(g2)])];
+  let rows=allSheets.map(k=>{
+    let im1=g1[k]||[],im2=g2[k]||[];
+    let len=Math.max(im1.length,im2.length);
+    let cells=[];
+    for(let j=0;j<len;j++){
+      let img1=im1[j],img2=im2[j];
+      let ear1=img1?earLabel(img1,j,im1.length):'';
+      let ear2=img2?earLabel(img2,j,im2.length):'';
+      let earTxt=(ear1||ear2)||('图'+(j+1));
+      let cell1=img1?`<img src="${img1.b64}" style="width:100%;border:1px solid #e5e7eb;border-radius:6px">`:`<div style="height:140px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:12px;border:1px dashed #ddd;border-radius:6px">无图</div>`;
+      let cell2=img2?`<img src="${img2.b64}" style="width:100%;border:1px solid #e5e7eb;border-radius:6px">`:`<div style="height:140px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:12px;border:1px dashed #ddd;border-radius:6px">无图</div>`;
+      cells.push(`<div style="flex:1;min-width:200px">
+        <div style="font-size:12px;font-weight:500;color:var(--blue-800);margin-bottom:4px">${earTxt}</div>
+        <div style="font-size:11px;color:var(--gray-400);margin-bottom:2px">▲ ${lt1.name||'测试1'}（${lt1.date||''}）</div>
+        ${cell1}
+        <div style="font-size:11px;color:var(--gray-400);margin:8px 0 2px">▼ ${lt2.name||'测试2'}（${lt2.date||''}）</div>
+        ${cell2}
+      </div>`);
+    }
+    return`<div style="margin-bottom:18px"><div style="font-size:13px;font-weight:500;color:var(--blue-800);margin-bottom:8px">${k}</div><div style="display:flex;gap:14px;flex-wrap:wrap">${cells.join('')}</div></div>`;
+  }).join('');
+  // 对比分析（两侧均有解读结果时）
+  let diffHtml='';
+  if(lt1.reading&&lt2.reading){
+    diffHtml=renderDiffBlock(analyzeCurveDiff(lt1.reading,lt2.reading),lt1,lt2);
+  }else if(lt1.reading||lt2.reading){
+    let miss=lt1.reading?lt2:lt1;
+    diffHtml=`<div class="card"><h2>听力曲线对比分析</h2><p style="font-size:13px;color:var(--amber-600);line-height:1.8">「${miss.name||'该次'}」尚未导入解读结果，暂无法进行结果对比分析。请先在联网电脑用解读智能体完成曲线解读，再导入该次测试的解读结果。</p></div>`;
+  }
+  document.getElementById('view').innerHTML=`<div class="card"><h2>听力曲线对比：${lt1.name||'测试1'} vs ${lt2.name||'测试2'}</h2><p style="font-size:12px;color:var(--gray-400);margin-bottom:10px">同一耳的曲线上下排列，直观对比左右耳变化。</p>${diffHtml}<div class="card">${rows}</div><div class="btns"><button class="btn btn-outline" onclick="showLTCompare()">重新选择</button><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">返回档案</button></div></div>`;
+}
+
+function showLTCurve(idx){
+  let a=getA(state.archiveId),lts=a.lts||[];
+  let lt=lts[idx];
+  if(!lt){alert('记录不存在');return}
+  let imgs=lt.curveData||[];
+  if(!imgs.length){alert(lt.curveFile?('曲线文件：'+lt.curveFile+'（未提取到图片，请打开Excel原文件查看）'):'该听力测试未上传曲线文件');return}
+  let groups=groupBySheet(imgs);
+  let html=Object.keys(groups).map(k=>{
+    let g=groups[k];
+    let row=g.map((img,j)=>{let ear=earLabel(img,j,g.length);return`<div style="flex:1;min-width:200px"><div style="font-size:12px;color:var(--gray-400);margin-bottom:4px">${ear} · ${img.name||''}</div><img src="${img.b64}" style="width:100%;border:1px solid #e5e7eb;border-radius:6px"></div>`}).join('');
+    return`<div style="margin-bottom:16px"><div style="font-size:13px;font-weight:500;color:var(--blue-800);margin-bottom:8px">${k}</div><div style="display:flex;gap:12px;flex-wrap:wrap">${row}</div></div>`;
+  }).join('');
+  document.getElementById('view').innerHTML=`<div class="card"><h2>听力曲线图 · ${lt.name||'听力测试'} ${lt.date?('· '+lt.date):''}</h2><p style="font-size:12px;color:var(--gray-400);margin-bottom:8px">按测试类型分组展示，左右耳并排（与原报告文档布局一致）。</p>${html}<div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">返回档案</button></div></div>`;
+}
+// 指标→日常行为表现 兜底映射（skill 知识浓缩，meaning 缺失时使用）
+const ZONE_BEHAVIOR={
+  z1:{attenuated:'姿势平衡、身体感知与情绪调节可能受影响，运动协调和节奏感需要关注',hypersensitive:'对前庭刺激可能过度敏感，容易出现晕车、恐高或运动回避'},
+  z2:{attenuated:'语言接收、语音意识和选择性注意力可能受影响，嘈杂环境中听辨困难',hypersensitive:'对中频声音可能过度敏感，容易分心或烦躁'},
+  z3:{attenuated:'皮质觉醒与能量供给可能不足，容易出现注意力涣散、精力不足',hypersensitive:'对尖锐高频声音反应强烈，容易受惊'}
+};
+const ACBC_BEHAVIOR={case1:'',case2:'可能伴随攻击性、声音过敏、注意力下降与压力管理困难',case3:'可能存在外/中耳传导问题（耳垢栓塞、中耳炎等），需转介ENT确认；日常可能表现为对声音反应偏迟钝、需别人重复',case4:'嘈杂环境中言语处理困难、容易沉浸在自己的世界里，对指令反应慢',case5:'听觉通道对声音的"唤醒"作用不足，可能表现为参与度低、缺乏兴趣',case6:'耳蜗或中枢层面问题，需转介ENT；可能伴随听觉整合困难'};
+function genReadingReport(r){
+  let t=r.test||{},cs=t.curve_summary||{},ac=t.ac_bc_relation||{},zn=t.zones||{},an=t.analytics||{},al=r.safety_alerts||[];
+  let out={overview:'',findings:[],data:[]};
+  // shape 兜底归一化（防旧数据/未归一化数据：复合描述串也归一为四类）
+  if(cs.shape){
+    let shapeNorm={ideal:'ideal',rising:'rising',dropping:'dropping',flat:'flat','上升型':'rising','下降型':'dropping','平坦型':'flat','理想型':'ideal','上升':'rising','下降':'dropping','平坦':'flat','平稳':'flat','理想':'ideal'};
+    if(shapeNorm[cs.shape]!==undefined)cs.shape=shapeNorm[cs.shape];
+    else{
+      let shRaw=String(cs.shape).toLowerCase().replace(/[_\-,\s，、]+/g,'');
+      if(/ascending|rise|high|上升|升高|上扬/.test(shRaw))cs.shape='rising';
+      else if(/drop|declin|fall|low|下降|降低|下滑/.test(shRaw))cs.shape='dropping';
+      else if(/flat|level|stable|平|稳/.test(shRaw))cs.shape='flat';
+      else if(/ideal|理想/.test(shRaw))cs.shape='ideal';
+    }
+  }
+  // ---------- 总体评估（人话总结） ----------
+  let parts=[];
+  parts.push(`本次${r.test&&r.test.version==='LLT'?'长听力测试':'短听力测试'}解读显示，曲线整体呈${cnLt('shape',cs.shape)}，左右耳${cnLt('balance',cs.balance)}，${cnLt('symmetry',cs.symmetry)}。`);
+  parts.push(`左耳气导与骨导的关系${cnLt('acbc',ac.left)}${ac.left==='case1'?'，传导路径通畅':'，存在值得关注的问题'}；右耳${cnLt('acbc',ac.right)}${ac.right==='case1'?'，传导路径通畅':'，是本次测评的重点关注对象'}。`);
+  // 频率区域一句话
+  let zt=[];
+  if(zn.z1)zt.push(`Z1低频区（前庭·身体·情绪）左${zoneCn(zn.z1.left)}、右${zoneCn(zn.z1.right)}`);
+  if(zn.z2)zt.push(`Z2中频区（语言·交流）左${zoneCn(zn.z2.left)}、右${zoneCn(zn.z2.right)}`);
+  if(zn.z3)zt.push(`Z3高频区（能量·觉醒）左${zoneCn(zn.z3.left)}、右${zoneCn(zn.z3.right)}`);
+  if(zt.length)parts.push('从频率区域看：'+zt.join('；')+'。');
+  // 关注点归纳
+  let focus=[];
+  if(ac.left&&ac.left!=='case1')focus.push('左耳传导关系（'+cnLt('acbc',ac.left)+'）');
+  if(ac.right&&ac.right!=='case1')focus.push('右耳传导关系（'+cnLt('acbc',ac.right)+'）');
+  for(let k of ['z1','z2','z3']){let z=zn[k]||{};if(z.left&&z.left!=='normal')focus.push((k==='z1'?'Z1低频区':'Z2中频区')+(k==='z3'?'Z3高频区':'')+'左耳');if(z.right&&z.right!=='normal')focus.push('右耳'+(k==='z1'?'Z1低频区':(k==='z2'?'Z2中频区':'Z3高频区')))}
+  if(an.spatialization_errors&&(an.spatialization_errors.bc>=6||an.spatialization_errors.ac>=2))focus.push('空间定位能力');
+  if(an.selectivity&&(an.selectivity.left==='closed'||an.selectivity.right==='closed'))focus.push('听觉选择性');
+  if(focus.length)parts.push(`综合来看，本次测评值得关注的方面包括：${[...new Set(focus)].join('、')}。`);
+  else parts.push('综合来看，本次测评各项指标基本在正常范围内。');
+  let red=al.filter(x=>x.level==='red');
+  if(red.length)parts.push('⚠️ 其中存在需要优先处理的警示项（见下方安全提示）。');
+  out.overview=parts.join('\n');
+  // ---------- 值得关注的发现 ----------
+  let beh=r.interpretation&&r.interpretation.behavioral_implications?r.interpretation.behavioral_implications:[];
+  // 安全警示（最优先）
+  al.forEach(x=>{out.findings.push({level:x.level,title:x.label,detail:x.detail||'',behavior:''})});
+  // AC/BC 异常
+  for(let side of ['left','right']){
+    let v=ac[side];
+    if(v&&v!=='case1'&&!['case1'].includes(v)){
+      out.findings.push({level:'yellow',title:(side==='left'?'左耳':'右耳')+'传导关系异常',detail:(side==='left'?ac.left_meaning:ac.right_meaning)||ACBC_BEHAVIOR[v]||('AC/BC关系'+cnLt('acbc',v)),behavior:beh.length?beh.join('；'):(ACBC_BEHAVIOR[v]||'')});
+    }
+  }
+  // 频率区域异常
+  for(let k of ['z1','z2','z3']){
+    let z=zn[k]||{};
+    for(let side of ['left','right']){
+      let v=z[side];
+      if(v&&v!=='normal'){
+        let zname=k==='z1'?'Z1低频区（前庭·身体·情绪）':(k==='z2'?'Z2中频区（语言·交流）':'Z3高频区（能量·觉醒）');
+        let meaning=side==='left'?(z.left_meaning||''):(z.right_meaning||'');
+        out.findings.push({level:'yellow',title:(side==='left'?'左耳':'右耳')+' '+zname+' '+zoneCn(v),detail:meaning,behavior:ZONE_BEHAVIOR[k][normalizeZone(v)]||''});
+      }
+    }
+  }
+  // 分析性指标异常
+  let sp=an.spatialization_errors;
+  if(sp&&(sp.bc>=6||sp.ac>=2)){
+    out.findings.push({level:'yellow',title:'空间定位错误偏高',detail:sp.meaning||`骨导${sp.bc}个、气导${sp.ac}个错误`,behavior:'可能在复杂环境中感到混乱、注意力不集中、口语流畅度受影响'});
+  }
+  let sel=an.selectivity;
+  if(sel&&(sel.left==='closed'||sel.right==='closed')){
+    out.findings.push({level:'yellow',title:'听觉选择性关闭（焦虑防御信号）',detail:sel.meaning||'选择性关闭',behavior:'焦虑越大关闭越明显；可能影响语言分析、工作记忆与规划排序'});
+  }
+  let lat=an.laterality;
+  if(lat&&lat==='left_dominant'){
+    out.findings.push({level:'yellow',title:'左耳主导',detail:an.laterality_meaning||'左耳主导',behavior:'处理信息偏慢、容易疲劳、可能有消极情绪倾向'});
+  }
+  // 去重（同标题保留第一个）
+  let seen={};out.findings=out.findings.filter(x=>{if(seen[x.title])return false;seen[x.title]=true;return true});
+  out.findings.sort((a,b)=>(a.level==='red'?-1:1)-(b.level==='red'?-1:1));
+  // ---------- 数据参考（指标原文表） ----------
+  let dd=[];
+  if(cs.shape)dd.push({item:'曲线形态',value:cnLt('shape',cs.shape),meaning:cs.shape_meaning||''});
+  if(cs.balance)dd.push({item:'左右平衡',value:cnLt('balance',cs.balance),meaning:cs.balance_meaning||''});
+  if(cs.symmetry)dd.push({item:'左右对称',value:cnLt('symmetry',cs.symmetry),meaning:cs.symmetry_meaning||''});
+  if(ac.left)dd.push({item:'左耳AC/BC',value:cnLt('acbc',ac.left),meaning:ac.left_meaning||ACBC_BEHAVIOR[ac.left]||''});
+  if(ac.right)dd.push({item:'右耳AC/BC',value:cnLt('acbc',ac.right),meaning:ac.right_meaning||ACBC_BEHAVIOR[ac.right]||''});
+  for(let k of ['z1','z2','z3']){
+    let z=zn[k]||{};
+    let zname=k==='z1'?'Z1低频区':(k==='z2'?'Z2中频区':'Z3高频区');
+    if(z.left||z.right)dd.push({item:zname,value:'左'+zoneCn(z.left)+' / 右'+zoneCn(z.right),meaning:[z.left_meaning,z.right_meaning].filter(Boolean).join('；')});
+  }
+  if(sp)dd.push({item:'空间定位错误',value:'骨导'+sp.bc+'个 / 气导'+sp.ac+'个',meaning:sp.meaning||''});
+  if(sel)dd.push({item:'听觉选择性',value:'左'+cnLt('selectivity',sel.left)+' / 右'+cnLt('selectivity',sel.right),meaning:sel.meaning||''});
+  if(lat)dd.push({item:'偏侧性',value:cnLt('laterality',lat),meaning:an.laterality_meaning||''});
+  out.data=dd;
+  return out;
+}
+
+function showLTReading(idx){
+  let a=getA(state.archiveId),lts=a.lts||[];
+  let lt=lts[idx];if(!lt||!lt.reading){alert('未导入解读结果');return}
+  let r=lt.reading,rep=genReadingReport(r);
+  // 安全提示
+  let al=r.safety_alerts||[];
+  let alHtml=al.map(x=>`<div class="safe ${x.level==='red'?'safe-r':'safe-y'}">${x.level==='red'?'🔴':'🟡'} <b>${x.label}</b>：${x.detail||''}</div>`).join('');
+  // 值得关注的发现
+  let fndHtml=rep.findings.length?rep.findings.map(f=>`<div style="padding:10px 14px;border:1px solid ${f.level==='red'?'#fecaca':'#fde68a'};border-radius:8px;margin-bottom:8px;background:${f.level==='red'?'#fef2f2':'#fffbeb'}">
+    <p style="font-size:13px;font-weight:500;color:${f.level==='red'?'#b91c1c':'#92400e'};margin-bottom:4px">${f.level==='red'?'🔴':'🟡'} ${f.title}</p>
+    ${f.detail?`<p style="font-size:13px;line-height:1.7;color:var(--gray-800);margin-bottom:4px">${f.detail}</p>`:''}
+    ${f.behavior?`<p style="font-size:12px;line-height:1.6;color:var(--gray-600)">👶 可能的日常表现：${f.behavior}</p>`:''}
+  </div>`).join(''):'<p style="font-size:13px;color:var(--gray-400)">本次测评未发现明显异常指标。</p>';
+  // 数据参考表
+  let dataHtml=rep.data.map(x=>`<tr><td style="padding:6px 10px;font-size:12.5px;border-bottom:1px solid #f0f0f0;white-space:nowrap">${x.item}</td><td style="padding:6px 10px;font-size:12.5px;border-bottom:1px solid #f0f0f0;text-align:center;white-space:nowrap;font-weight:500">${x.value}</td><td style="padding:6px 10px;font-size:12px;border-bottom:1px solid #f0f0f0;color:var(--gray-600)">${x.meaning||'—'}</td></tr>`).join('');
+  let dataBlock=`<details style="margin-top:14px"><summary style="font-size:13px;color:var(--blue-800);cursor:pointer;font-weight:500">📋 数据参考（各指标明细，供核对）</summary>
+    <table style="width:100%;border-collapse:collapse;margin-top:8px"><thead><tr style="background:#f8fafc"><th style="padding:8px 10px;font-size:12px;text-align:left">指标</th><th style="padding:8px 10px;font-size:12px;text-align:center">结果</th><th style="padding:8px 10px;font-size:12px;text-align:left">解读</th></tr></thead><tbody>${dataHtml}</tbody></table></details>`;
+  // 解读来源与系列建议
+  let recHtml='';
+  if(r.recommendation){
+    recHtml=`<h3 style="font-size:14px;color:var(--blue-800);margin:12px 0 6px">解读建议</h3>
+      <p style="font-size:13px;line-height:1.7">系列倾向：${seriesCn(r.recommendation.series_hint)}</p>
+      ${r.recommendation.notes?`<p style="font-size:13px;line-height:1.7;color:var(--gray-700)">${r.recommendation.notes}</p>`:''}`;
+  }
+  document.getElementById('view').innerHTML=`<div class="card"><h2>听力曲线解读报告 · ${r.patient.name}</h2>
+    <p style="font-size:12px;color:var(--gray-400);margin-bottom:12px">测试日期 ${r.patient.test_date} ｜ ${r.test.version==='LLT'?'长测试(25频率)':'短测试(11频率)'} ｜ 解读：${r.interpreter&&r.interpreter.name?r.interpreter.name:'解读智能体'}（${r.interpreter&&r.interpreter.date?r.interpreter.date:''}）</p>
+    <div class="rpt-s" style="margin-bottom:14px"><h3>📝 总体评估</h3><p style="font-size:14px;line-height:1.9;padding:12px 16px;background:var(--blue-50);border-radius:var(--radius-sm);white-space:pre-line">${rep.overview}</p></div>
+    <div class="rpt-s" style="margin-bottom:14px"><h3>🔍 值得关注的发现</h3>${fndHtml}</div>
+    ${alHtml?`<div class="rpt-s" style="margin-bottom:14px"><h3>⚠️ 安全提示</h3>${alHtml}</div>`:''}
+    ${recHtml}
+    ${dataBlock}
+    <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">返回档案</button></div></div>`;
+}
+
+function delLT(idx){
+  if(!confirm('确认删除该听力测试记录？'))return
+  let a=getA(state.archiveId),lts=a.lts||[];lts.splice(idx,1);updA(state.archiveId,{lts:lts});viewArchive(state.archiveId);
+}
+function ensureSubs(arc){
+  // 兼容旧数据：有 answers 但无 submissions 时，迁移为第一份答卷
+  if(!arc.submissions&&(arc.answers&&Object.keys(arc.answers).length)){
+    arc.submissions=[{id:'sub1',code:'SR',answers:JSON.parse(JSON.stringify(arc.answers)),status:Object.keys(arc.answers).length>=103?'done':'draft',ts:arc.created||new Date().toISOString()}];
+    if(Object.keys(arc.answers).length>103)arc.submissions.push({id:'sub2',code:'ER',answers:JSON.parse(JSON.stringify(arc.answers)),status:'done',ts:arc.created||new Date().toISOString()});
+  }
+  return arc.submissions||[];
+}
+function getSubs(arc,code){return ensureSubs(arc).filter(s=>s.code===code).sort((a,b)=>(b.ts||'').localeCompare(a.ts||''))}
+function latestSub(arc,code){let l=getSubs(arc,code);return l[0]||null}
+function activeAnswers(arc,code){let s=latestSub(arc,code);return s?s.answers:{}}
+// 答案数最多（最完整）的那份答卷的 answers——用于"查看/修改"按钮文案与 startQ 打开逻辑保持一致
+function bestAnswers(arc,code){
+  let subs=getSubs(arc,code);
+  if(!subs.length)return {};
+  let best=subs[0];
+  for(let s of subs){if(Object.keys(s.answers||{}).length>Object.keys(best.answers||{}).length)best=s}
+  return best.answers||{};
+}
+function countAnswers(arc,code){let a=bestAnswers(arc,code);let c=0;for(let d of getDims(code))for(let it of d.items)if(it.id in a)c++;return c}
+function qBtnText(code,done,total,subs){
+  if(!subs||!subs.length)return`填写 ${code} 问卷（0/${total}）`;
+  let draft=subs.some(s=>s.status==='draft');
+  let last=subs[0];
+  if(done<total)return`继续填写 ${code}（${done}/${total}）${subs.length>1?'· 第'+subs.length+'份':''}`;
+  return`查看/修改 ${code}（${done}/${total}）`;
+}
+function showSubsManage(){
+  let a=getA(state.archiveId),subs=ensureSubs(a);
+  if(!subs.length){alert('暂无答卷');return}
+  let items=subs.map(s=>{
+    let total=Q.questionnaires[s.code].item_count,done=Object.keys(s.answers||{}).length;
+    let st=s.status==='done'?`<span style="color:var(--green-600)">已完成（${done}/${total}）</span>`:`<span style="color:var(--amber-600)">草稿（${done}/${total}）</span>`;
+    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f0f0f0">
+      <div style="font-size:13px"><b>${s.code==='SR'?'SR 感官调节':'ER 执行调节'}</b> · ${st} · ${new Date(s.ts).toLocaleString()}</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-outline btn-sm" onclick="openSub('${s.code}','${s.id}')">打开</button>
+        <button class="btn btn-outline btn-sm" onclick="delSub('${s.id}')" style="color:#c0392b">删除</button>
+      </div></div>`;
+  }).join('');
+  document.getElementById('view').innerHTML=`<div class="card"><h2>答卷管理 · ${a.name}</h2>
+    <p style="font-size:12px;color:var(--gray-400);margin-bottom:8px">列出该客户全部 SR/ER 答卷。已完成答卷生成评估记录后，删除答卷不影响历史快照。</p>
+    ${items}
+    <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">返回档案</button></div></div>`;
+}
+function delSub(id){
+  if(!confirm('确定删除这份答卷？若已生成评估记录，评估历史中的快照不受影响。'))return;
+  let a=getA(state.archiveId),subs=(ensureSubs(a)).filter(x=>x.id!==id);
+  updA(state.archiveId,{submissions:subs});
+  viewArchive(state.archiveId);
+}
+function newSub(code){
+  let a=getA(state.archiveId);
+  let subs=ensureSubs(a);
+  let id='sub'+Date.now();
+  subs.push({id:id,code:code,answers:{},status:'draft',ts:new Date().toISOString()});
+  updA(state.archiveId,{submissions:subs});
+  startQ(code,id);
+}
+function openSub(code,subId){
+  let a=getA(state.archiveId);
+  let subs=ensureSubs(a);
+  let s=subs.find(x=>x.id===subId);
+  if(!s){alert('答卷不存在');return}
+  startQ(code,subId);
+}
+
+// ---- 问卷 ----
+function startQ(code,subId){
+  let a=getA(state.archiveId);
+  // 若未指定答卷：打开"最完整"的那份（答案数最多，通常是已完成的）；
+  // 真正需要新建的只有该问卷从无任何答卷的情况；误建的空/半空草稿会被自动跳过
+  if(!subId){
+    let subs=getSubs(a,code);
+    if(subs.length){
+      let best=subs[0];
+      for(let s of subs){if(Object.keys(s.answers||{}).length>Object.keys(best.answers||{}).length)best=s}
+      subId=best.id;
+    }else{
+      let subs2=ensureSubs(a);
+      subId='sub'+Date.now();
+      subs2.push({id:subId,code:code,answers:{},status:'draft',ts:new Date().toISOString()});
+      updA(state.archiveId,{submissions:subs2});
+    }
+  }
+  state.subId=subId;state.questionnaire=code;state.dimIndex=0;state.view='q';
+  document.getElementById('bc').textContent=a.name+' · '+(code==='SR'?'SR 感官调节':'ER 执行调节');
+  renderDim(0);
+}
+function renderDim(idx){
+  state.dimIndex=idx;let dims=getDims(state.questionnaire),d=dims[idx],a=getA(state.archiveId);
+  let curAns=currentSubAnswers();
+  let ans=0;for(let it of d.items)if(it.id in curAns)ans++;
+  let pct=(idx/dims.length*100).toFixed(0);
+  let tabs=dims.map((dd,i)=>`<span class="dtab${i===idx?' act':''}${cntDim(a,dd)>0?' has':''}" onclick="jumpDim(${i})">${dd.name.substring(0,4)}</span>`).join('');
+  let qs=d.items.map(it=>{let cv=curAns[it.id],opts='';for(let v=0;v<=10;v++)opts+=`<label><input type="radio" name="q_${it.id}" value="${v}" ${cv===v?'checked':''} onchange="saveAns('${it.id}',${v})"><span>${v}</span></label>`;return`<div class="qitem"><div class="qt">${it.text}</div><div class="rg">${opts}<label class="nachk"><input type="checkbox" ${cv===-1?'checked':''} onchange="naAns('${it.id}',this)">不适用</label></div></div>`}).join('');
+  document.getElementById('view').innerHTML=`<div class="card"><h2>${d.name} <span style="font-size:12px;color:var(--gray-400);font-weight:400">（${ans}/${d.items.length} 题已答）</span></h2>
+    <div class="dtabs">${tabs}</div><div class="pbar"><div class="fill" style="width:${pct}%"></div></div><div style="display:flex;align-items:center;gap:0;margin-bottom:18px;border-radius:8px;overflow:hidden;height:20px;width:100%">
+<div style="background:#4CAF50;flex:3;text-align:center;font-size:10px;color:#fff;line-height:20px">0 无</div>
+<div style="background:#8BC34A;flex:2;text-align:center;font-size:10px;color:#fff;line-height:20px">1-3</div>
+<div style="background:#FFEB3B;flex:2;text-align:center;font-size:10px;color:#333;line-height:20px">4-5</div>
+<div style="background:#FF9800;flex:2;text-align:center;font-size:10px;color:#fff;line-height:20px">6-7</div>
+<div style="background:#F44336;flex:1;text-align:center;font-size:10px;color:#fff;line-height:20px">8-10 非常严重</div>
+</div>
+<p style="font-size:11px;color:var(--gray-400);margin-bottom:16px">0=完全没有/从不  ·  10=最严重/最频繁  ·  凭日常观察选择最接近的分数</p><div>${qs}</div>
+    <div class="btns"><button class="btn btn-outline" ${idx===0?'disabled':''} onclick="prevDim()">上一维度</button>
+    <span style="font-size:12px;color:var(--gray-400);align-self:center">${idx+1}/${dims.length}</span>
+    <button class="btn btn-primary" onclick="nextDim()">${idx<dims.length-1?'下一维度':'完成'}</button></div>
+    <div class="mt-2"><button class="btn btn-outline btn-sm" onclick="goBack()">保存并返回档案</button></div></div>`;
+  window.scrollTo(0,0);
+}
+function currentSubAnswers(){
+  let a=getA(state.archiveId),subs=ensureSubs(a);
+  if(!state.subId){let l=latestSub(a,state.questionnaire);state.subId=l?l.id:null}
+  let s=subs.find(x=>x.id===state.subId);
+  if(!s){s={id:'sub'+Date.now(),code:state.questionnaire,answers:{},status:'draft',ts:new Date().toISOString()};subs.push(s);updA(state.archiveId,{submissions:subs});state.subId=s.id}
+  return s.answers;
+}
+function cntDim(arc,dim){let c=0;let cur=currentSubAnswers();for(let it of dim.items)if(it.id in cur)c++;return c}
+function saveAns(id,val){
+  let a=getA(state.archiveId),subs=ensureSubs(a);
+  let s=subs.find(x=>x.id===state.subId);
+  if(!s){s={id:'sub'+Date.now(),code:state.questionnaire,answers:{},status:'draft',ts:new Date().toISOString()};subs.push(s);updA(state.archiveId,{submissions:subs});state.subId=s.id}
+  s.answers[id]=val;s.ts=new Date().toISOString();
+  // 完成判定：当前问卷全部题目已答 → 标记 done
+  let dims=getDims(state.questionnaire),total=0,answered=0;
+  for(let d of dims)for(let it of d.items){total++;if(it.id in s.answers)answered++}
+  let wasDone=s.status==='done';
+  if(answered>=total)s.status='done';
+  updA(state.archiveId,{submissions:subs});
+  // 自动存档：答卷刚完成（draft→done）→ 自动生成评估记录并进入评估历史
+  if(!wasDone&&s.status==='done'&&!s.assessed){
+    s.assessed=true;
+    autoAssess(a.id,state.questionnaire);
+  }
+}
+function naAns(id,cb){let v=cb.checked?-1:undefined;if(v===-1)saveAns(id,v);else{let a=getA(state.archiveId),subs=ensureSubs(a);let s=subs.find(x=>x.id===state.subId);if(s){delete s.answers[id];updA(state.archiveId,{submissions:subs})}}renderDim(state.dimIndex)}
+function jumpDim(i){renderDim(i);window.scrollTo(0,0)}
+function prevDim(){if(state.dimIndex>0)renderDim(state.dimIndex-1);window.scrollTo(0,0)}
+function nextDim(){let dims=getDims(state.questionnaire);if(state.dimIndex<dims.length-1){renderDim(state.dimIndex+1)}else{viewArchive(state.archiveId)};window.scrollTo(0,0)}
+function goBack(){viewArchive(state.archiveId)}
+
+// ---- 报告（家长版）----
+// 维度解读与家庭建议映射（家长友好措辞）
+const DIM_INFO={
+  sr_self_regulation:{mean:'自我调节',note:'情绪起伏、耐心程度、活动切换与平静能力',advice:'帮助孩子建立可预期的日常节奏（固定的作息和活动顺序）；发脾气时先共情再引导，教孩子用语言表达情绪；安排每日15-20分钟"安静时刻"，从低刺激活动开始逐步培养平静能力'},
+  sr_attention:{mean:'注意力',note:'专注时长、易分心程度、做事的完整性与条理',advice:'将任务拆成小而明确的步骤，一次只给一个指令；减少环境干扰（书桌清空、关掉电视）；用计时器玩"专注闯关"游戏，完成后及时表扬；每天固定少量运动，帮助释放多余能量'},
+  sr_sleep:{mean:'睡眠',note:'入睡难度、夜间醒来的次数、作息规律与日间精力',advice:'固定就寝时间并坚持；睡前1小时关闭屏幕，改为亲子阅读或听舒缓音乐；卧室保持安静昏暗，必要时可使用白噪音；白天保证适量户外活动'},
+  sr_food_mouth:{mean:'饮食与口部运动',note:'挑食情况、咀嚼吞咽、口部感觉与进食习惯',advice:'循序渐进引入新食物，不强迫；把食物做成有趣的形状增加接受度；通过吹泡泡、吸管游戏等锻炼口部肌肉；观察是否有咀嚼吞咽困难并记录反馈'},
+  sr_tactile:{mean:'触觉',note:'对触摸、衣物质地、疼痛和身体接触的反应',advice:'尊重孩子的触觉偏好（不强迫拥抱、剪掉衣标）；用不同材质（羽毛、毛刷、绒布）做触觉探索游戏，让孩子自己动手；洗澡、理发前提前预告流程，减少抗拒'},
+  sr_vestibular:{mean:'前庭/运动',note:'身体协调、平衡能力、运动参与和身体感知',advice:'安排每天充足的跑跳攀爬等大运动；用平衡木、荡秋千、翻跟头游戏锻炼前庭；把运动融入日常（上下楼梯、单脚跳比赛）；注意运动时的安全保护'},
+  sr_auditory:{mean:'听觉',note:'对声音的反应、听觉敏感度与听话理解',advice:'说话前先叫名字并确认孩子注意力；嘈杂环境放慢语速、缩短句子；用安静手势代替大声喝止；留意对特定声音的敏感并提前做好心理准备（如吸尘器、门铃）'},
+  sr_visual:{mean:'视觉',note:'视觉敏感度、视觉注意力与追视能力',advice:'控制屏幕时间，多进行户外远眺；玩"找不同"、追踪移动物体等视觉游戏；书桌位置避免强光直射；观察是否对亮光、杂乱环境特别敏感并相应调整'},
+  sr_attachment:{mean:'依恋与情绪功能',note:'社交互动、情绪表达、安全感与同伴关系',advice:'保证每天高质量的亲子陪伴时间；用绘本或角色扮演练习表达情绪和轮流规则；鼓励小范围同伴互动，从一对一游戏开始；对孩子分离焦虑耐心安抚，建立"一定会回来"的信任'},
+  er_emotion:{mean:'情绪',note:'情绪稳定性、自我安抚能力与面对挫折的态度',advice:'帮助孩子认识和命名情绪（"你刚才很生气"）；建立冷静角，教深呼吸等安抚方法；避免在孩子情绪爆发时讲道理，先安抚后沟通；家长保持情绪稳定是孩子最好的示范'},
+  er_language:{mean:'语言',note:'表达清晰度、语言理解、叙事与交流能力',advice:'每天亲子共读并讨论故事；孩子表达时耐心听完不打断，扩展他的句子（他说"狗狗"，你可以说"对，狗狗在跑"）；多进行描述性对话；鼓励孩子复述一天发生的事情'},
+  er_attention:{mean:'注意力（执行）',note:'作业专注、倾听指令、任务组织与自我管理',advice:'作业分段完成（如15分钟一段，中间休息）；用可视化清单帮助孩子组织任务；练习"听了再做"的小游戏；发现孩子倾听困难时，先降低噪音并面对面沟通'},
+  er_coordination:{mean:'协调',note:'大运动与精细动作、书写、自理能力',advice:'通过拍球、跳绳、接抛球锻炼手眼协调；用橡皮泥、串珠、剪纸锻炼精细动作；书写前做手指操；鼓励孩子自己穿衣系扣，耐心等待不代劳'}
+};
+function dimSummaryHtml(r,arc){
+  let sig=r.dr.filter(d=>d.grade.color==='red').sort((a,b)=>b.mean-a.mean);
+  let watch=r.dr.filter(d=>d.grade.color==='yellow').sort((a,b)=>b.mean-a.mean);
+  let sigCnt=sig.length,watchCnt=watch.length;
+  // 概述段
+  let lead='';
+  if(sigCnt>=5)lead='本次评估显示多个维度存在显著困难（'+sigCnt+'个），提示孩子的发展需要系统性的综合支持，建议在专业指导下循序渐进地干预。';
+  else if(sigCnt>=2)lead='评估发现'+sigCnt+'个维度存在显著困难，以及'+watchCnt+'个维度值得关注。孩子的核心挑战集中在少数关键领域，建议尽早介入、聚焦重点。';
+  else if(sigCnt>=1)lead='大部分维度处于正常或轻度关注范围，但有'+sigCnt+'个显著困难维度和'+watchCnt+'个需关注维度，建议重点关注并针对性支持。';
+  else if(watchCnt>=3)lead='各维度整体表现较好，但'+watchCnt+'个维度存在轻度困难。建议提前干预，防止问题进一步加剧。';
+  else lead='整体发展状况良好，大部分维度在正常范围内。建议保持日常观察，可根据情况安排训练促进全面发展。';
+  // 重点问题清单
+  let focusHtml='';
+  let focusList=[];
+  sig.forEach(d=>{let info=DIM_INFO[d.id]||{note:'',advice:''};focusList.push(`<li><b>${info.mean||d.name}（${d.mean.toFixed(1)}分）</b>：${info.note||'需要重点关注'}</li>`)});
+  watch.forEach(d=>{let info=DIM_INFO[d.id]||{note:'',advice:''};focusList.push(`<li><b>${info.mean||d.name}（${d.mean.toFixed(1)}分）</b>：${info.note||'建议关注'}</li>`)});
+  if(focusList.length)focusHtml=`<p style="font-size:13px;color:var(--gray-800);margin:12px 0 6px"><b>重点方面：</b></p><ul style="font-size:13px;line-height:1.9;padding-left:20px;color:var(--gray-800)">${focusList.join('')}</ul>`;
+  // SR/ER 分层小结
+  let srSig=sig.filter(d=>d.id.startsWith('sr_')).length,srWatch=watch.filter(d=>d.id.startsWith('sr_')).length;
+  let erSig=sig.filter(d=>!d.id.startsWith('sr_')).length,erWatch=watch.filter(d=>!d.id.startsWith('sr_')).length;
+  let layerHtml='';
+  if(srSig+srWatch>0||erSig+erWatch>0){
+    layerHtml=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
+      <div style="background:#fff;border:1px solid #e8e8e8;border-radius:var(--radius-sm);padding:12px 14px">
+        <p style="font-size:13px;font-weight:500;color:var(--blue-800);margin-bottom:4px">感官调节层面（SR）</p>
+        <p style="font-size:12px;color:var(--gray-400)">${srSig>0?'显著困难 '+srSig+' 项':'无显著困难'}${srWatch>0?'，需关注 '+srWatch+' 项':''}${(srSig+srWatch)==0?'，整体良好':''}</p>
+      </div>
+      <div style="background:#fff;border:1px solid #e8e8e8;border-radius:var(--radius-sm);padding:12px 14px">
+        <p style="font-size:13px;font-weight:500;color:var(--blue-800);margin-bottom:4px">执行功能层面（ER）</p>
+        <p style="font-size:12px;color:var(--gray-400)">${erSig>0?'显著困难 '+erSig+' 项':'无显著困难'}${erWatch>0?'，需关注 '+erWatch+' 项':''}${(erSig+erWatch)==0?'，整体良好':''}</p>
+      </div>
+    </div>`;
+  }
+  return `<p style="font-size:14px;line-height:1.8;padding:12px 16px;background:var(--blue-50);border-radius:var(--radius-sm)">${lead}</p>${focusHtml}${layerHtml}`;
+}
+function dimAdviceHtml(r){
+  let sig=r.dr.filter(d=>d.grade.color==='red').sort((a,b)=>b.mean-a.mean);
+  let watch=r.dr.filter(d=>d.grade.color==='yellow').sort((a,b)=>b.mean-a.mean);
+  let html='';
+  let prio=(d)=>{let info=DIM_INFO[d.id]||{mean:d.name,advice:''};return `<div style="margin:10px 0;padding:12px 14px;background:#fff;border:1px solid #e8e8e8;border-left:3px solid ${d.grade.color==='red'?'var(--red-600)':'var(--amber-600)'};border-radius:var(--radius-sm)">
+    <p style="font-size:13px;font-weight:500;color:var(--gray-800);margin-bottom:4px">${info.mean||d.name}（${d.mean.toFixed(1)}分）</p>
+    <p style="font-size:13px;line-height:1.7;color:var(--gray-800)">${info.advice||'建议咨询专业训练师获取针对性支持'}</p>
+  </div>`};
+  if(sig.length){html+=`<h4 style="font-size:13px;color:var(--red-600);margin:14px 0 4px">优先处理</h4>`;sig.forEach(d=>html+=prio(d));}
+  if(watch.length){html+=`<h4 style="font-size:13px;color:var(--amber-600);margin:14px 0 4px">持续关注</h4>`;watch.forEach(d=>html+=prio(d));}
+  html+=`<p style="font-size:12px;color:var(--gray-400);margin-top:10px">以上建议为家庭日常支持方向，具体训练方案请咨询专业训练师，结合孩子情况进行个性化调整。</p>`;
+  return html;
+}
+function autoAssess(arcId,code){
+  let a=getA(arcId),r=genReport(a);
+  let ass=a.assessments||[];
+  let subs=ensureSubs(a);
+  ass.push({ts:new Date().toISOString(),answers:mergedAnswers(a),report:r,auto:true,src:code});
+  updA(arcId,{report:r,assessments:ass,submissions:subs});
+  // 轻提示（避免打断填写流程，仅在页面顶部可见区域提醒）
+  let tip=document.createElement('div');
+  tip.style.cssText='position:fixed;top:60px;right:16px;background:var(--green-600);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.2)';
+  tip.textContent=(code==='SR'?'SR':'ER')+' 问卷已完成，评估记录已自动保存到评估历史';
+  document.body.appendChild(tip);
+  setTimeout(()=>tip.remove(),4000);
+}
+function doGen(){
+  let a=getA(state.archiveId),r=genReport(a);
+  let ass=a.assessments||[];
+  let lastAss=ass.length?ass[ass.length-1]:null;
+  let lastTs=lastAss?lastAss.ts:'';
+  // 判断是否存在"自上次评估后新完成的答卷"（复测）——只有新答卷才新增评估记录
+  let hasNewSub=ensureSubs(a).some(s=>s.status==='done'&&s.ts>lastTs);
+  if(!lastAss||hasNewSub){
+    ass.push({ts:new Date().toISOString(),answers:mergedAnswers(a),report:r});
+  }else{
+    // 无新答卷（仅修改答案/重新计算）→ 更新最新记录的report，不新增
+    lastAss.report=r;
+    lastAss.ts=new Date().toISOString();
+  }
+  updA(state.archiveId,{report:r,assessments:ass});
+  showReport(getA(state.archiveId));
+}
+function getAssessments(arc){let ass=arc.assessments||[];if(!ass.length&&arc.report)ass=[{ts:arc.report.ts||arc.created,answers:arc.answers||{},report:arc.report}];return ass}
+function renderTrainBlock(arc){
+  let trs=arc.trainingRecords||[];
+  let html=`<div class="card"><h2>训练记录（${trs.length} 条）</h2>`;
+  if(trs.length){
+    let doneCnt=trs.filter(t=>t.status==='done').length;
+    let totalDays=trs.reduce((s,t)=>s+(parseInt(t.days)||0),0);
+    html+=`<p style="font-size:12px;color:var(--gray-400);margin-bottom:8px">已完成 ${doneCnt} 个程序 · 累计训练 ${totalDays} 天 ｜ 记录每次实际执行的训练详情，作为复测分析与后续方案建议的参考</p>`;
+    let sorted=[...trs].sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
+    html+=sorted.map(t=>{
+      let durTxt=[t.minutesPerDay?('每日'+t.minutesPerDay+'分钟'):'',t.tracksPerDay?(''+t.tracksPerDay+'轨'):''].filter(Boolean).join('·');
+      let dateTxt=t.startDate?(t.startDate+(t.endDate?' ~ '+t.endDate:'')):'日期未知';
+      return`<div style="padding:10px 0;border-bottom:1px solid #f0f0f0">
+        <div style="font-size:14px;font-weight:500">${t.program} ${t.status==='done'?'<span style="color:var(--green-600);font-size:12px">（已完成）</span>':'<span style="color:var(--amber-600);font-size:12px">（进行中）</span>'} · ${dateTxt}</div>
+        <div style="font-size:12px;color:var(--gray-400);margin-top:2px">${t.days?(''+t.days+'天'):''}${durTxt?' · '+durTxt:''}</div>
+        ${t.auxTraining?`<div style="font-size:12px;color:var(--gray-600);margin-top:2px">辅助训练：${t.auxTraining}</div>`:''}
+        ${t.note?`<div style="font-size:12px;color:var(--gray-600);margin-top:2px">备注：${t.note}</div>`:''}
+        <div class="mt-2" style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="showTrainEdit('${t.id}')">编辑</button>
+          <button class="btn btn-outline btn-sm" onclick="delTrain('${t.id}')">删除</button>
+        </div>
+      </div>`;
+    }).join('');
+  }else{
+    html+=`<p style="font-size:13px;color:var(--gray-400)">暂无训练记录。完成训练后，在这里记录实际执行的程序、时长与辅助安排。</p>`;
+  }
+  html+=`<div class="mt-2"><button class="btn btn-primary btn-sm" onclick="showTrainNew()">＋ 新增训练记录</button></div></div>`;
+  return html;
+}
+function trainFormHtml(id){
+  let a=getA(state.archiveId),trs=a.trainingRecords||[];
+  let t=id?trs.find(x=>x.id===id):null;
+  let progOpts=['SR0','SR1','SR2','ER0','ER1','ER2','ER3','ER4','ER5','其他'].map(p=>`<option ${t&&t.program===p?'selected':''}>${p}</option>`).join('');
+  let e=(t&&t.startDate)||'',ee=(t&&t.endDate)||'';
+  return`<div class="card"><h2>${t?'编辑训练记录':'新增训练记录'}</h2>
+    <div class="form-g"><label>训练程序</label><select id="tp">${progOpts}</select></div>
+    <div class="form-g"><label>状态</label><select id="tst"><option value="done" ${t&&t.status==='done'?'selected':''}>已完成</option><option value="ongoing" ${t&&t.status==='ongoing'?'selected':''}>进行中</option></select></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="form-g" style="flex:1"><label>开始日期</label><input id="tsd" type="date" value="${e}"></div>
+      <div class="form-g" style="flex:1"><label>结束日期</label><input id="ted" type="date" value="${ee}"></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="form-g" style="flex:1"><label>天数</label><input id="tdays" type="number" min="1" value="${(t&&t.days)||''}" placeholder="如 14"></div>
+      <div class="form-g" style="flex:1"><label>每日分钟数</label><input id="tmin" type="number" min="5" value="${(t&&t.minutesPerDay)||''}" placeholder="如 60"></div>
+      <div class="form-g" style="flex:1"><label>每日轨数</label><input id="ttracks" type="number" min="1" value="${(t&&t.tracksPerDay)||4}"></div>
+    </div>
+    <div class="form-g"><label>其它辅助训练安排</label><textarea id="taux" placeholder="如：感统训练每周3次；跳绳每日10分钟">${(t&&t.auxTraining)||''}</textarea></div>
+    <div class="form-g"><label>备注</label><textarea id="tnote" placeholder="如：第二周出现平台期，第三周恢复">${(t&&t.note)||''}</textarea></div>
+    <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">取消</button><button class="btn btn-primary" onclick="saveTrain('${id||''}')">保存</button></div></div>`;
+}
+function showTrainNew(){document.getElementById('view').innerHTML=trainFormHtml('')}
+function showTrainEdit(id){document.getElementById('view').innerHTML=trainFormHtml(id)}
+function saveTrain(id){
+  let a=getA(state.archiveId),trs=a.trainingRecords||[];
+  let rec={program:document.getElementById('tp').value,status:document.getElementById('tst').value,
+    startDate:document.getElementById('tsd').value,endDate:document.getElementById('ted').value,
+    days:parseInt(document.getElementById('tdays').value)||null,
+    minutesPerDay:parseInt(document.getElementById('tmin').value)||null,
+    tracksPerDay:parseInt(document.getElementById('ttracks').value)||4,
+    auxTraining:document.getElementById('taux').value.trim(),
+    note:document.getElementById('tnote').value.trim()};
+  if(!rec.program){alert('请选择训练程序');return}
+  if(id){let t=trs.find(x=>x.id===id);if(t)Object.assign(t,rec)}
+  else{rec.id='tr'+Date.now();rec.ts=new Date().toISOString();trs.push(rec)}
+  updA(state.archiveId,{trainingRecords:trs});
+  viewArchive(state.archiveId);
+}
+function delTrain(id){
+  if(!confirm('确定删除这条训练记录？'))return;
+  let a=getA(state.archiveId),trs=(a.trainingRecords||[]).filter(x=>x.id!==id);
+  updA(state.archiveId,{trainingRecords:trs});
+  viewArchive(state.archiveId);
+}
+
+function renderHistoryBlock(arc){
+  let ass=getAssessments(arc);
+  if(!ass.length)return'';
+  let items=ass.map((x,i)=>{let r=x.report;let sig=r?r.dr.filter(d=>d.grade.color==='red').length:0;let ser=r?r.ser:'—';return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f0">
+    <div><div style="font-size:14px;font-weight:500">第 ${i+1} 次评估 · ${new Date(x.ts).toLocaleDateString()}${x.auto?' <span style="color:var(--green-600);font-size:11px;font-weight:400">（自动存档）</span>':''}</div>
+    <div style="font-size:12px;color:var(--gray-400)">系列 ${ser}${r?` · 显著困难 ${sig} 项 · Z1 ${r.zs.z1.toFixed(1)} / Z2 ${r.zs.z2.toFixed(1)} / Z3 ${r.zs.z3.toFixed(1)}`:''}</div></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="btn btn-outline btn-sm" onclick="showReport(getA(state.archiveId),${i})">查看</button>
+      <button class="btn btn-outline btn-sm" onclick="delAssess(${i})" style="color:#c0392b">删除</button>
+      <input type="checkbox" id="cmp_${i}" value="${i}" style="width:16px;height:16px;align-self:center" title="选择用于对比">
+    </div></div>`}).join('');
+  return`<div class="card"><h2>评估历史（${ass.length} 次）</h2>${items}
+    <div class="mt-2" style="display:flex;gap:10px">
+      <button class="btn btn-primary btn-sm" onclick="doCompare()">对比选中的两次</button>
+      ${ass.length>=2?`<button class="btn btn-outline btn-sm" onclick="showTrend()">查看趋势曲线</button>`:''}
+    </div></div>`;
+}
+function delAssess(i){
+  let a=getA(state.archiveId),ass=(a.assessments||[]).slice();
+  if(i<0||i>=ass.length){alert('记录不存在');return}
+  if(!confirm('确定删除第 '+(i+1)+' 次评估记录？此操作不可恢复。'))return;
+  ass.splice(i,1);
+  let upd={assessments:ass};
+  if(ass.length){
+    // a.report 指向剩余最新一条（最后一条）
+    upd.report=ass[ass.length-1].report;
+  }else{
+    upd.report=null;
+    upd.answers={};
+  }
+  updA(state.archiveId,upd);
+  viewArchive(state.archiveId);
+}
+function doCompare(){
+  let a=getA(state.archiveId),ass=getAssessments(a),sel=[];
+  ass.forEach((x,i)=>{let el=document.getElementById('cmp_'+i);if(el&&el.checked)sel.push(i)});
+  if(sel.length!==2){alert('请勾选恰好两次评估进行对比');return}
+  showCompare(sel[0],sel[1]);
+}
+function showCompare(i1,i2){
+  let a=getA(state.archiveId),ass=getAssessments(a);
+  if(!ass[i1]||!ass[i2]){alert('评估记录不存在');return}
+  let r1=ass[i1].report,r2=ass[i2].report;
+  state.view='compare';document.getElementById('bc').textContent=a.name+' · 前后对比';
+  let dims=allDims();
+  let d1=dims.map(d=>{let m=r1.dr.find(x=>x.id===d.id);return m?m.mean:0});
+  let d2=dims.map(d=>{let m=r2.dr.find(x=>x.id===d.id);return m?m.mean:0});
+  let labels=dims.map(d=>d.name);
+  let d1l=ass[i1].ts.slice(0,10),d2l=ass[i2].ts.slice(0,10);
+  document.getElementById('view').innerHTML=`<div class="card"><h2>评估对比：${d1l} vs ${d2l}</h2>
+    <p style="font-size:13px;color:var(--gray-400);margin-bottom:12px">${a.name} · 系列变化：${r1.ser} → ${r2.ser} ｜ Z1 ${r1.zs.z1.toFixed(1)}→${r2.zs.z1.toFixed(1)} ｜ Z2 ${r1.zs.z2.toFixed(1)}→${r2.zs.z2.toFixed(1)} ｜ Z3 ${r1.zs.z3.toFixed(1)}→${r2.zs.z3.toFixed(1)}</p>
+    <div class="cbox"><canvas id="cmpChart" width="380" height="380"></canvas></div>
+    <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">返回档案</button></div></div>`;
+  setTimeout(()=>{let c=document.getElementById('cmpChart');if(!c)return;new Chart(c,{type:'radar',data:{labels,datasets:[{label:d1l,data:d1,borderColor:'rgba(160,160,160,0.9)',backgroundColor:'rgba(160,160,160,0.06)',borderWidth:2,pointRadius:3},{label:d2l,data:d2,borderColor:'rgba(24,95,165,0.9)',backgroundColor:'rgba(24,95,165,0.10)',borderWidth:2,pointRadius:3}]},options:{responsive:true,scales:{r:{min:0,max:10,ticks:{stepSize:2,font:{size:9}},pointLabels:{font:{size:9}}}},plugins:{legend:{position:'bottom'}}}})},100);
+}
+function showTrend(){
+  let a=getA(state.archiveId),ass=getAssessments(a);
+  if(ass.length<2){alert('至少需要两次评估才能查看趋势');return}
+  state.view='trend';document.getElementById('bc').textContent=a.name+' · 评估趋势';
+  let dims=allDims(),labels=ass.map(x=>x.ts.slice(5,10));
+  let ds=dims.map(d=>{let data=ass.map(x=>{let m=x.report.dr.find(y=>y.id===d.id);return m?m.mean:null});return{label:d.name,data,borderWidth:1.5,pointRadius:2,borderColor:'hsl('+((dims.indexOf(d)*37)%360)+',60%,50%)'}});
+  document.getElementById('view').innerHTML=`<div class="card"><h2>各维度评估趋势（${ass.length} 次）</h2>
+    <div style="width:100%;height:420px"><canvas id="trendChart"></canvas></div>
+    <p style="font-size:12px;color:var(--gray-400);margin-top:6px">横轴为评估日期，纵轴为维度均分（0-10，越低越好）。</p>
+    <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">返回档案</button></div></div>`;
+  setTimeout(()=>{let c=document.getElementById('trendChart');if(!c)return;new Chart(c,{type:'line',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:10,ticks:{stepSize:2}}},plugins:{legend:{position:'bottom',labels:{font:{size:9}}}}}})},100);
+}
+// 家长版报告附录：某问卷各维度得分最高的前5题（0-10分，从高到低）
+function dimTop5Html(answers,code,title){
+  let dims=getDims(code);
+  let rows=dims.map(d=>{
+    let answered=d.items.map(it=>{let v=answers[it.id];return{it:it,v:typeof v==='number'&&v>=0?v:null}}).filter(x=>x.v!==null).sort((p,q)=>q.v-p.v).slice(0,5);
+    if(!answered.length)return`<div style="font-size:12px;color:var(--gray-400);margin:8px 0">${d.name}（未作答）</div>`;
+    let items=answered.map((x,i)=>`<tr><td style="padding:4px 8px;font-size:12px;color:var(--gray-400);width:22px;border-bottom:1px solid #f2f2f2">${i+1}</td><td style="padding:4px 8px;font-size:12.5px;border-bottom:1px solid #f2f2f2;line-height:1.6">${x.it.text}</td><td style="padding:4px 8px;font-size:12.5px;text-align:center;border-bottom:1px solid #f2f2f2;width:44px;font-weight:600">${x.v}</td></tr>`).join('');
+    return`<div style="font-weight:600;font-size:13px;color:var(--blue-800);margin:12px 0 4px">${d.name}</div>
+      <table style="width:100%;border-collapse:collapse"><tbody>${items}</tbody></table>`;
+  }).join('');
+  return`<div style="margin-bottom:10px"><div style="font-size:13px;font-weight:600;color:var(--blue-800);background:#f8fafc;padding:6px 10px;border-radius:6px;margin-bottom:4px">${title}</div>${rows}</div>`;
+}
+function showReport(arc,idx){
+  let ass=getAssessments(arc);
+  let target=idx!==undefined&&ass[idx]?ass[idx].report:arc.report;
+  let r=target;if(!r){alert('请先生成报告');return}
+  state.view='report';document.getElementById('bc').textContent=arc.name+' · 评估报告（家长版）';
+  let srL=[],srD=[],erL=[],erD=[];
+  for(let d of r.dr){let v=d.mean!==null?+d.mean.toFixed(1):null;if(d.id.startsWith('sr_')){srL.push(d.name);srD.push(v)}else{erL.push(d.name);erD.push(v)}}
+  let summaryHtml=dimSummaryHtml(r,arc);
+  let adviceHtml=dimAdviceHtml(r);
+  // 附录：各维度得分最高的5题（用本次评估对应的答案快照；默认用最新答卷）
+  let appendixAns=(idx!==undefined&&ass[idx]&&ass[idx].answers)?ass[idx].answers:mergedAnswers(arc);
+  let appendixHtml='';
+  if(appendixAns&&Object.keys(appendixAns).length){
+    appendixHtml=dimTop5Html(appendixAns,'SR','一、感官调节问卷（SR）')+dimTop5Html(appendixAns,'ER','二、执行调节问卷（ER）');
+  }
+  document.getElementById('view').innerHTML=`<div class="rpt">
+    <div class="rpt-h"><h2>${arc.name} · 发展评估报告</h2><div class="sub">${new Date(r.ts).toLocaleDateString()} ｜ ${arc.age}岁 · ${arc.gender}${arc.complaint?' ｜ '+arc.complaint:''}</div></div>
+    <div class="rpt-s"><h3>整体评估</h3>${summaryHtml}</div>
+    <div class="rpt-s"><h3>感官调节 · 发展画像（SR）</h3><div class="cbox"><canvas id="srChart" width="380" height="380"></canvas></div><p style="font-size:12px;color:var(--gray-400);margin-top:8px;text-align:center">感官调节各维度均分（0=无困难，10=极严重）· 绿=正常 黄=需关注 红=显著困难 · 未作答/不适用维度不参与绘图</p></div>
+    <div class="rpt-s"><h3>执行功能 · 发展画像（ER）</h3><div class="cbox"><canvas id="erChart" width="380" height="380"></canvas></div><p style="font-size:12px;color:var(--gray-400);margin-top:8px;text-align:center">执行功能各维度均分（0=无困难，10=极严重）· 绿=正常 黄=需关注 红=显著困难 · 未作答/不适用维度不参与绘图</p></div>
+    <div class="rpt-s"><h3>综合建议</h3>${adviceHtml}</div>
+    ${appendixHtml?`<div class="rpt-s"><h3>附录 · 各维度得分最高的题目</h3><p style="font-size:12px;color:var(--gray-400);margin-bottom:4px">以下列出每个维度得分最高的 5 道题（每题 0-10 分，10 分表示该表现最突出；若作答少于 5 题则全部列出），帮助了解孩子各领域最突出的具体表现。</p>${appendixHtml}</div>`:''}
+    <div class="rpt-s" style="font-size:11px;color:var(--gray-400);text-align:center">${R.disclaimer}</div>
+    <div class="act-bar"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">返回档案</button><span class="flex1"></span><button class="btn btn-primary" onclick="window.print()">打印报告</button></div></div>`;
+  setTimeout(()=>{
+    let c1=document.getElementById('srChart');if(c1)new Chart(c1,{type:'radar',data:{labels:srL,datasets:[{label:'SR维度',data:srD,borderColor:'rgba(83,74,183,0.9)',backgroundColor:'rgba(83,74,183,0.12)',borderWidth:2,pointRadius:4}]},options:{responsive:true,scales:{r:{min:0,max:10,ticks:{stepSize:2,font:{size:10}},pointLabels:{font:{size:10}}}},plugins:{legend:{display:false}}}});
+    let c2=document.getElementById('erChart');if(c2)new Chart(c2,{type:'radar',data:{labels:erL,datasets:[{label:'ER维度',data:erD,borderColor:'rgba(24,95,165,0.9)',backgroundColor:'rgba(24,95,165,0.12)',borderWidth:2,pointRadius:4}]},options:{responsive:true,scales:{r:{min:0,max:10,ticks:{stepSize:2,font:{size:10}},pointLabels:{font:{size:10}}}},plugins:{legend:{display:false}}}});
+  },100);
+}
+
+renderDashboard();
+</script>
+</body>
+</html>
