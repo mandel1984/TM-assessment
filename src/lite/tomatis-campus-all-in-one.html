@@ -702,6 +702,21 @@
     </div>
 
     <div class="adm-container">
+      <div class="adm-card no-print" style="margin-bottom:14px;padding:12px 16px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;">
+          <strong style="color:var(--navy);">📅 日期区间：</strong>
+          <input type="date" id="liteDateStart" onchange="applyLiteDateFilter()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;" />
+          <span>至</span>
+          <input type="date" id="liteDateEnd" onchange="applyLiteDateFilter()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;" />
+          <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('all')">全部</button>
+          <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('7d')">近 7 天</button>
+          <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('30d')">近 30 天</button>
+          <label style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#475569;font-size:12.5px;">
+            <input type="checkbox" id="liteShowHidden" onchange="applyLiteDateFilter()" /> 显示已隐藏
+          </label>
+        </div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
           <div><div class="kpi-label">累计快筛人数</div><div class="kpi-val" id="kpiTotal">0</div></div>
@@ -1354,11 +1369,93 @@
       }
     }
 
+    function parseLiteRecordDate(r) {
+      if (r && r.id && Number(r.id) > 1000000000000) {
+        return new Date(Number(r.id));
+      }
+      if (r && r.time) {
+        const d = new Date(String(r.time).replace(/\//g, "-"));
+        if (!isNaN(d.getTime())) return d;
+      }
+      return null;
+    }
+
+    function getScopedLiteRecords() {
+      const sVal = (document.getElementById("liteDateStart")?.value || "").trim();
+      const eVal = (document.getElementById("liteDateEnd")?.value || "").trim();
+      const showHidden = !!document.getElementById("liteShowHidden")?.checked;
+      const startTs = sVal ? new Date(sVal + "T00:00:00").getTime() : null;
+      const endTs = eVal ? new Date(eVal + "T23:59:59.999").getTime() : null;
+      return allRecords.filter(r => {
+        if (!showHidden && r.hidden) return false;
+        if (startTs !== null || endTs !== null) {
+          const d = parseLiteRecordDate(r);
+          if (!d) return false;
+          const t = d.getTime();
+          if (startTs !== null && t < startTs) return false;
+          if (endTs !== null && t > endTs) return false;
+        }
+        return true;
+      });
+    }
+
+    function setLiteQuickRange(kind) {
+      const sEl = document.getElementById("liteDateStart");
+      const eEl = document.getElementById("liteDateEnd");
+      const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      if (kind === "all") {
+        sEl.value = ""; eEl.value = "";
+      } else {
+        const now = new Date();
+        const days = kind === "7d" ? 6 : 29;
+        const start = new Date(now.getTime() - days * 86400000);
+        sEl.value = fmt(start);
+        eEl.value = fmt(now);
+      }
+      applyLiteDateFilter();
+    }
+
+    function applyLiteDateFilter() {
+      renderAdminSummary();
+      renderAdminList();
+    }
+
+    function toggleLiteHidden(id, ev) {
+      if (ev) ev.stopPropagation();
+      const list = getLocalRecords();
+      const idx = list.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      list[idx].hidden = !list[idx].hidden;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      if (window.Cloud && window.Cloud.saveLiteRecord) window.Cloud.saveLiteRecord(list[idx]);
+      allRecords = list.slice().sort((a, b) => (b.id || 0) - (a.id || 0));
+      renderAdminSummary();
+      renderAdminList();
+      if (selectedId === id) renderAdminDetail(list[idx]);
+    }
+
+    function deleteLiteItem(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (!confirm("确定永久删除这条快筛记录吗？此操作不可恢复。")) return;
+      const list = getLocalRecords().filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      if (window.Cloud && window.Cloud.deleteLiteRecord) window.Cloud.deleteLiteRecord(id);
+      if (selectedId === id) {
+        selectedId = null;
+        document.getElementById("detailPanel").innerHTML = `<div class="empty-state">请在左侧点击记录查看详情</div>`;
+      }
+      allRecords = list.slice().sort((a, b) => (b.id || 0) - (a.id || 0));
+      renderAdminSummary();
+      renderAdminList();
+      if (window.Portal && window.Portal.updatePortalCounts) window.Portal.updatePortalCounts();
+    }
+
     function renderAdminSummary() {
-      const total = allRecords.length;
-      const red = allRecords.filter(r => r.level === "red").length;
-      const yellow = allRecords.filter(r => r.level === "yellow").length;
-      const green = allRecords.filter(r => r.level === "green").length;
+      const scoped = getScopedLiteRecords();
+      const total = scoped.length;
+      const red = scoped.filter(r => r.level === "red").length;
+      const yellow = scoped.filter(r => r.level === "yellow").length;
+      const green = scoped.filter(r => r.level === "green").length;
       const pct = n => total ? Math.round((n / total) * 100) + "%" : "0%";
 
       document.getElementById("kpiTotal").textContent = total;
@@ -1376,7 +1473,7 @@
         { key: "coord", name: "D. 身体协调与执行节奏 (Z1)" }
       ];
       document.getElementById("dimAvgBars").innerHTML = dims.map(d => {
-        const avg = total ? (allRecords.reduce((s, r) => s + Number(r[d.key] || 0), 0) / total).toFixed(1) : "0.0";
+        const avg = total ? (scoped.reduce((s, r) => s + Number(r[d.key] || 0), 0) / total).toFixed(1) : "0.0";
         const color = avg >= 6.1 ? "var(--red)" : (avg >= 3.1 ? "var(--yellow)" : "var(--green)");
         return `
           <div class="bar-row">
@@ -1387,14 +1484,14 @@
       }).join("");
 
       const map = {};
-      allRecords.forEach(r => {
+      scoped.forEach(r => {
         const c = (r.concern || "未填写").startsWith("其它：") ? "其它自定义问题" : (r.concern || "未填写");
         map[c] = (map[c] || 0) + 1;
       });
       const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
       document.getElementById("concernStats").innerHTML = entries.length
         ? entries.map(([k, v]) => `<div class="concern-tag">${k}<strong>${v} 人</strong></div>`).join("")
-        : `<span style="font-size:12.5px;color:#64748B;">暂无数据，可点击右上角“载入演示数据”预览效果</span>`;
+        : `<span style="font-size:12.5px;color:#64748B;">当前区间暂无数据</span>`;
     }
 
     function setFilter(lvl, el) {
@@ -1406,10 +1503,10 @@
 
     function renderAdminList() {
       const kw = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allRecords.filter(r => {
+      const filtered = getScopedLiteRecords().filter(r => {
         if (currentFilter !== "all" && r.level !== currentFilter) return false;
         if (!kw) return true;
-        return `${r.parentName} ${r.department} ${r.phone} ${r.grade} ${r.concern}`.toLowerCase().includes(kw);
+        return `${r.parentName} ${r.department} ${r.phone} ${r.grade} ${r.concern} ${r._ownerName || ""}`.toLowerCase().includes(kw);
       });
 
       document.getElementById("listCount").textContent = filtered.length;
@@ -1425,15 +1522,19 @@
         green: `<span class="badge badge-green">🟢 绿灯</span>`
       };
       listEl.innerHTML = filtered.map(r => `
-        <div class="record-item ${r.id === selectedId ? "selected" : ""}" onclick="selectAdminRecord(${r.id})">
+        <div class="record-item ${r.id === selectedId ? "selected" : ""}" style="${r.hidden ? "opacity:0.55;" : ""}" onclick="selectAdminRecord(${r.id})">
           <div class="rec-top">
-            <span class="rec-name">${r.parentName || "教职工家长"} · ${r.grade}</span>
+            <span class="rec-name">${r.parentName || "未填姓名"} · ${r.grade}${r.hidden ? ' <span style="font-size:11px;color:#94A3B8;">[已隐藏]</span>' : ""}</span>
             ${lvlBadge[r.level] || ""}
           </div>
-          <div class="rec-sub">${r.department || "校内教职工"} | 📱 ${r.phone} | 综合均分：<strong>${r.overall}</strong></div>
+          <div class="rec-sub">${r._ownerName ? `[${r._ownerName}] ` : ""}${r.department || "-"} | 📱 ${r.phone || "-"} | 均分：<strong>${r.overall}</strong></div>
           <div class="rec-bottom">
-            <span>困扰：${r.concern}</span>
-            <span style="color:#64748B;font-size:11px;">${r.time}</span>
+            <span>困扰：${r.concern || "-"}</span>
+            <span style="color:#64748B;font-size:11px;">${r.time || ""}</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end;">
+            <button class="adm-btn adm-btn-outline" style="padding:2px 8px;font-size:11px;" onclick="toggleLiteHidden(${r.id}, event)">${r.hidden ? "取消隐藏" : "隐藏"}</button>
+            <button class="adm-btn adm-btn-outline" style="padding:2px 8px;font-size:11px;color:#DC2626;border-color:#FCA5A5;" onclick="deleteLiteItem(${r.id}, event)">删除</button>
           </div>
         </div>
       `).join("");
@@ -1467,7 +1568,11 @@
       panel.innerHTML = `
         <div class="adm-card-title">
           <span>个体评估报告详情</span>
-          <button class="adm-btn adm-btn-outline no-print" style="padding:5px 12px;font-size:12px;" onclick="window.print()">🖨 打印单人报告</button>
+          <div style="display:flex;gap:6px;" class="no-print">
+            <button class="adm-btn adm-btn-outline" style="padding:5px 10px;font-size:12px;" onclick="toggleLiteHidden(${r.id})">${r.hidden ? "取消隐藏" : "隐藏"}</button>
+            <button class="adm-btn adm-btn-outline" style="padding:5px 10px;font-size:12px;color:#DC2626;border-color:#FCA5A5;" onclick="deleteLiteItem(${r.id})">删除</button>
+            <button class="adm-btn adm-btn-outline" style="padding:5px 12px;font-size:12px;" onclick="window.print()">🖨 打印</button>
+          </div>
         </div>
         <div class="report-banner ${r.level}">
           <div>

@@ -374,6 +374,20 @@ window.Cloud = (function() {
     if (typeof refreshAdminData === 'function') refreshAdminData();
   }
 
+  async function saveLiteRecord(rec) {
+    if (!enabled || !user || !rec) return;
+    try {
+      await api('/api/lite/records', { method: 'POST', body: JSON.stringify(rec) });
+    } catch (e) { console.warn('saveLiteRecord failed:', e); }
+  }
+
+  async function deleteLiteRecord(rid) {
+    if (!enabled || !user) return;
+    try {
+      await api('/api/lite/records/' + encodeURIComponent(rid), { method: 'DELETE' });
+    } catch (e) { console.warn('deleteLiteRecord failed:', e); }
+  }
+
   async function refreshFullAdmin() {
     if (enabled && user) {
       await syncFull();
@@ -408,6 +422,8 @@ window.Cloud = (function() {
     submitLiteRecord,
     submitFullArchive,
     onFullArchivesSaved,
+    saveLiteRecord,
+    deleteLiteRecord,
     refreshLiteAdmin,
     refreshFullAdmin
   };

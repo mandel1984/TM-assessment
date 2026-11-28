@@ -92,22 +92,127 @@ function getSafety(arc){let alerts=[];let ans=mergedAnswers(arc);for(let rl of R
 function genReport(arc){let dr=[];for(let d of allDims()){let m=dimMean(arc,d.id);dr.push({id:d.id,name:d.name,mean:m,grade:grd(m)})}let zs=zScores(arc),ser=decide(arc),sp=R.programs.start[ser],fp=selProg(ser,zs),dur=calcDur(arc),saf=getSafety(arc);let adv=[];for(let[k,t]of Object.entries(R.other_domain_advice)){for(let did of k.split('|')){let m=dimMean(arc,did);if(m!==null&&m>=R.grade.watch_min){adv.push(t);break}}}return{dr,zs,ser,sp,fp,dur,saf,adv,ts:new Date().toISOString()}}
 
 // ---- UI ----
+let _dashFilter={start:'',end:'',showHidden:false,kw:''};
+function setFullQuickRange(kind){
+  const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if(kind==='all'){_dashFilter.start='';_dashFilter.end='';}
+  else{let now=new Date(),days=kind==='7d'?6:29,s=new Date(now.getTime()-days*86400000);_dashFilter.start=fmt(s);_dashFilter.end=fmt(now);}
+  renderDashboard();
+}
+function applyFullFilter(){
+  let s=document.getElementById('fullDateStart'),e=document.getElementById('fullDateEnd'),h=document.getElementById('fullShowHidden'),k=document.getElementById('fullSearchKw');
+  if(s)_dashFilter.start=s.value||'';
+  if(e)_dashFilter.end=e.value||'';
+  if(h)_dashFilter.showHidden=!!h.checked;
+  if(k)_dashFilter.kw=(k.value||'').trim().toLowerCase();
+  renderDashboard();
+}
+function toggleFullHidden(id,ev){
+  if(ev)ev.stopPropagation();
+  let arcs=getArchives(),i=arcs.findIndex(x=>x.id===id);
+  if(i<0)return;
+  arcs[i].hidden=!arcs[i].hidden;
+  saveArchives(arcs);
+  renderDashboard();
+}
+function deleteFullArchive(id,ev){
+  if(ev)ev.stopPropagation();
+  let a=getA(id);
+  if(!confirm(`确定永久删除「${(a&&a.name)||'该档案'}」？此操作不可恢复。`))return;
+  let arcs=getArchives().filter(x=>x.id!==id);
+  saveArchives(arcs);
+  if(window.Portal&&window.Portal.updatePortalCounts)window.Portal.updatePortalCounts();
+  renderDashboard();
+}
 function renderDashboard(){
   state={view:'dashboard',archiveId:null,questionnaire:null,dimIndex:0};
   document.getElementById('bc').textContent='工作台';
-  // 演示数据：首次访问创建；检测到旧版（demoVersion<2）时重建，保证演示内容完整
   let arcs=getArchives();
-  let demo=arcs.find(a=>a.id==='demo');
-  if(demo&&demo.demoVersion<2){
-    arcs=arcs.filter(a=>a.id!=='demo');
-    let nd=createDemo();nd.demoVersion=2;
-    arcs.push(nd);
-    saveArchives(arcs);
+  let isCloud=!!(window.Cloud&&window.Cloud.isEnabled());
+  if(!isCloud){
+    let demo=arcs.find(a=>a.id==='demo');
+    if(demo&&demo.demoVersion<2){arcs=arcs.filter(a=>a.id!=='demo');let nd=createDemo();nd.demoVersion=2;arcs.push(nd);saveArchives(arcs);}
+    if(!arcs.length){let demo=createDemo();demo.demoVersion=2;arcs=[demo];saveArchives(arcs);}
   }
-  if(!arcs.length){let demo=createDemo();demo.demoVersion=2;arcs=[demo];saveArchives(arcs)}
-  let h='<div class="card"><h2>客户档案</h2>';
-  if(!arcs.length)h+='<p style="color:var(--gray-400);font-size:14px">暂无档案，点击下方按钮创建</p>';
-  else arcs.forEach(a=>{let m=mergedAnswers(a),n=Object.keys(m).length;let sc=a.report?'badge-c':(n>30?'badge-s':'badge-d'),st=a.report?'已有报告':(n>30?'填写中':'未开始');h+=`<div class="archive-item" onclick="viewArchive('${a.id}')"><div><div class="nm">${a.name||'未命名'}${a.id==='demo'?' <span style="color:var(--blue-400);font-size:11px">（演示）</span>':''}</div><div class="mt">${a.age||'?'}岁 · ${a.gender||'?'} · ${new Date(a.created).toLocaleDateString()}</div></div><span class="badge ${sc}">${st}</span></div>`});
+  let startTs=_dashFilter.start?new Date(_dashFilter.start+'T00:00:00').getTime():null;
+  let endTs=_dashFilter.end?new Date(_dashFilter.end+'T23:59:59.999').getTime():null;
+  let scoped=arcs.filter(a=>{
+    if(!_dashFilter.showHidden&&a.hidden)return false;
+    if(startTs!==null||endTs!==null){
+      let t=a.created?new Date(a.created).getTime():NaN;
+      if(isNaN(t))return false;
+      if(startTs!==null&&t<startTs)return false;
+      if(endTs!==null&&t>endTs)return false;
+    }
+    if(_dashFilter.kw){
+      let hay=`${a.name||''} ${a.complaint||''} ${a._ownerName||''}`.toLowerCase();
+      if(!hay.includes(_dashFilter.kw))return false;
+    }
+    return true;
+  });
+
+  // 日期区间筛选栏
+  let h=`<div class="card" style="padding:14px 18px">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px">
+      <b style="color:var(--blue-800)">📅 日期区间：</b>
+      <input type="date" id="fullDateStart" value="${_dashFilter.start}" onchange="applyFullFilter()" style="padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12.5px">
+      <span>至</span>
+      <input type="date" id="fullDateEnd" value="${_dashFilter.end}" onchange="applyFullFilter()" style="padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12.5px">
+      <button class="btn btn-outline btn-sm" onclick="setFullQuickRange('all')">全部</button>
+      <button class="btn btn-outline btn-sm" onclick="setFullQuickRange('7d')">近 7 天</button>
+      <button class="btn btn-outline btn-sm" onclick="setFullQuickRange('30d')">近 30 天</button>
+      <input id="fullSearchKw" value="${_dashFilter.kw}" placeholder="搜索姓名/主诉" onkeydown="if(event.key==='Enter')applyFullFilter()" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12.5px;min-width:140px">
+      <button class="btn btn-outline btn-sm" onclick="applyFullFilter()">筛选</button>
+      <label style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;color:var(--gray-800)">
+        <input type="checkbox" id="fullShowHidden" ${_dashFilter.showHidden?'checked':''} onchange="applyFullFilter()"> 显示已隐藏
+      </label>
+    </div>
+  </div>`;
+
+  // 多维度统计分析面板
+  let srDone=scoped.filter(a=>countAnswers(a,'SR')>0).length;
+  let erDone=scoped.filter(a=>countAnswers(a,'ER')>0).length;
+  let barHtml=code=>{
+    return getDims(code).map(d=>{
+      let vals=scoped.map(a=>dimMean(a,d.id)).filter(v=>v!==null);
+      let avg=vals.length?(vals.reduce((s,v)=>s+v,0)/vals.length):null;
+      let pct=avg!==null?Math.min(100,avg*10):0;
+      let col=avg===null?'#cbd5e1':(avg>R.grade.significant_min?'var(--red-600)':(avg>=R.grade.watch_min?'var(--amber-600)':'var(--green-600)'));
+      return `<div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${d.name}</span><b style="color:${col}">${avg!==null?avg.toFixed(1)+' 分':'—'}</b></div>
+        <div style="height:7px;background:#eef2f7;border-radius:999px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${col};border-radius:999px"></div></div>
+      </div>`;
+    }).join('');
+  };
+  h+=`<div class="card">
+    <h2>多维度统计分析（共 ${scoped.length} 份档案 · SR ${srDone} / ER ${erDone}）</h2>
+    ${scoped.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:8px">
+      <div><h3 style="font-size:13.5px;color:var(--blue-800);margin-bottom:8px">SR 感官调节 · 9 维度均分</h3>${barHtml('SR')}</div>
+      <div><h3 style="font-size:13.5px;color:var(--blue-800);margin-bottom:8px">ER 执行调节 · 4 维度均分</h3>${barHtml('ER')}</div>
+    </div>`:`<p style="color:var(--gray-400);font-size:13px">当前筛选区间暂无数据</p>`}
+  </div>`;
+
+  // 客户档案列表（含查看 / 隐藏 / 删除）
+  h+='<div class="card"><h2>客户档案（'+scoped.length+'）</h2>';
+  if(!scoped.length)h+='<p style="color:var(--gray-400);font-size:14px">暂无符合条件的档案</p>';
+  else scoped.forEach(a=>{
+    let m=mergedAnswers(a),n=Object.keys(m).length;
+    let sc=a.report?'badge-c':(n>30?'badge-s':'badge-d'),st=a.report?'已有报告':(n>30?'填写中':'未开始');
+    let ownerTag=a._ownerName?`<span style="color:var(--blue-600);font-size:11px;margin-left:6px">[${a._ownerName}]</span>`:'';
+    let hidTag=a.hidden?' <span style="color:#94a3b8;font-size:11px">[已隐藏]</span>':'';
+    h+=`<div class="archive-item" style="${a.hidden?'opacity:0.55;':''}" onclick="viewArchive('${a.id}')">
+      <div>
+        <div class="nm">${a.name||'未命名'}${a.id==='demo'?' <span style="color:var(--blue-400);font-size:11px">（演示）</span>':''}${ownerTag}${hidTag}</div>
+        <div class="mt">${a.age||'?'}岁 · ${a.gender||'?'} · ${a.created?new Date(a.created).toLocaleDateString():'-'}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="badge ${sc}">${st}</span>
+        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();viewArchive('${a.id}')">查看</button>
+        <button class="btn btn-outline btn-sm" onclick="toggleFullHidden('${a.id}',event)">${a.hidden?'取消隐藏':'隐藏'}</button>
+        <button class="btn btn-outline btn-sm" style="color:var(--red-600);border-color:#fca5a5" onclick="deleteFullArchive('${a.id}',event)">删除</button>
+      </div>
+    </div>`;
+  });
   h+='</div><div class="card"><button class="btn btn-primary btn-block" onclick="showNew()">+ 新建档案</button></div>';
   document.getElementById('view').innerHTML=h;
 }
@@ -304,50 +409,23 @@ function viewArchive(id){
   let sc=countAnswers(a,'SR'),ec=countAnswers(a,'ER'),st=Q.questionnaires.SR.item_count,et=Q.questionnaires.ER.item_count;
   let hasReport=!!a.report;
   document.getElementById('bc').textContent=a.name;
-  // 训练师专业建议区（有 report 才显示）
+  // 评估解读参考区（有 report 才显示，去掉安全警示；专业/训练建议待持续完善）
   let proHtml='';
   if(hasReport){
     let r=a.report,dur=r.dur,zs=r.zs,sp=r.sp;
     let fpName=typeof r.fp==='object'?r.fp.program:r.fp;
-    let fpExtra=typeof r.fp==='object'?(r.fp.profile?('（'+r.fp.profile+'，'+r.fp.zones+'）'):'')+(r.fp.caution?`<br><span style="color:var(--amber-600);font-size:12px"> ⚠️ ${r.fp.caution}</span>`:''):'';
-    let sf=r.saf.map(s=>`<div class="safe ${s.level==='red'?'safe-r':'safe-y'}">${s.level==='red'?'🔴':'🟡'} <b>${s.label}</b>：${s.action}</div>`).join('');
+    let fpExtra=typeof r.fp==='object'?(r.fp.profile?('（'+r.fp.profile+'，'+r.fp.zones+'）'):''):'';
     let srTrig=[];for(let c of R.series_selection.use_sr_conditions){let hit=false;if(c.id==='S1'&&(a.age||0)<=3)hit=true;if(c.id==='S2'&&neuroHas(a.history))hit=true;if(c.id==='S3'&&tinVertHas(a.history))hit=true;if(c.id==='S4'){let m=dimMean(a,'sr_auditory');if(m!==null&&m>=7)hit=true}if(c.id==='S5'){let t=dimMean(a,'sr_tactile'),v=dimMean(a,'sr_vestibular');if(t!==null&&v!==null&&t+v>=8)hit=true}if(c.id==='S6'){let cnt=0;for(let d of getDims('SR')){let m=dimMean(a,d.id);if(m!==null&&m>=5)cnt++}if(cnt>=3)hit=true}if(c.id==='S7'){if(['sr_tactile','sr_auditory','sr_vestibular','sr_food_mouth'].some(d=>{let m=dimMean(a,d);return m!==null&&m>R.grade.significant_min}))hit=true}if(hit)srTrig.push(c.source)}
-    let trigHtml=srTrig.length?('触发的SR条件：'+srTrig.join('；')):'未触发SR条件（无敏感/脆弱人群特征）';
-    proHtml=`<div class="card"><h2>专业建议（训练师参考）</h2>
-      <p style="font-size:14px;margin-bottom:6px"><b>推荐系列：${r.ser}（${r.ser==='SR'?'感官调节·敏感人群':'执行调节·一般人群'}）</b></p>
-      <p style="font-size:12px;color:var(--gray-400);margin-bottom:10px">${trigHtml}</p>
+    let trigHtml=srTrig.length?('触发条件：'+srTrig.join('；')):'未触发 SR 敏感条件';
+    proHtml=`<div class="card"><h2>评估解读参考</h2>
+      <p style="font-size:14px;margin-bottom:6px"><b>参考系列：${r.ser}（${r.ser==='SR'?'感官调节':'执行调节'}）</b></p>
+      <p style="font-size:12px;color:var(--gray-400);margin-bottom:8px">${trigHtml}</p>
       <p style="font-size:13px;margin-bottom:6px">区域得分：Z1 ${zs.z1.toFixed(1)} ｜ Z2 ${zs.z2.toFixed(1)} ｜ Z3 ${zs.z3.toFixed(1)}</p>
-      <p style="font-size:13px;margin-bottom:4px"><b>起始程序：${sp.program}</b>（${sp.profile}，${sp.zones}）——始终第一个</p>
-      <p style="font-size:13px;margin-bottom:4px">后续程序：<b>${fpName}</b>${fpExtra}</p>
-      <p style="font-size:13px">单轨时长：<b>${dur.minutes}分钟</b>（每日${dur.dailyTotal}分钟，${dur.programTotal}/程序）· ${dur.note}</p>
-      <p style="font-size:12px;color:var(--gray-400);margin-top:4px">每个程序14天，每天4轨 ｜ 休息间隔：第1-2程序间约1个月，第2-3程序间1.5-2个月，第3-4程序间2-4个月</p>
-      ${sf?`<div class="mt-2">${sf}</div>`:''}
+      <p style="font-size:13px;margin-bottom:4px">起始程序参考：<b>${sp.program}</b>（${sp.profile}，${sp.zones}）</p>
+      <p style="font-size:13px;margin-bottom:4px">后续程序参考：<b>${fpName}</b>${fpExtra}</p>
+      <p style="font-size:13px">单轨时长参考：<b>${dur.minutes}分钟</b>（每日${dur.dailyTotal}分钟，${dur.programTotal}/程序）</p>
+      <p style="font-size:12px;color:var(--gray-400);margin-top:8px">注：专业建议与训练建议模块将持续完善，当前数值供评估解读参考。</p>
     </div>`;
-  }
-  // 问卷答案明细区（每个维度显示得分前5的题目，按分数降序）
-  let ansHtml='';
-  if((sc+ec)>0){
-    let block=(code)=>{
-      let dims=getDims(code),rows=dims.map(d=>{
-        // 提取有效答案（排除未答/不适用），按分数降序，取前5
-        let ansM=mergedAnswers(a);
-        let answered=d.items.map(it=>{let v=ansM[it.id];return{it:it,v:typeof v==='number'&&v>=0?v:null}}).filter(x=>x.v!==null).sort((p,q)=>q.v-p.v).slice(0,5);
-        if(!answered.length)return`<h3 style="font-size:14px;color:var(--blue-800);margin:16px 0 8px">${d.name}（未作答）</h3>`;
-        let items=answered.map((x,i)=>{let vv=x.v===-1?'不适用':x.v;return`<tr><td style="font-size:12px;color:var(--gray-400);width:24px">${i+1}</td><td style="font-size:13px">${x.it.text}</td><td style="font-size:13px;text-align:center;width:60px;font-weight:500">${vv}</td></tr>`}).join('');
-        // 两组均分，避免误解：维度均分（全部有效题）vs Top N 均分（这 N 项）
-        let dm=dimMean(a,d.id);
-        let dmTxt=dm!==null?dm.toFixed(1):'—';
-        let totalN=d.items.filter(it=>{let v=ansM[it.id];return typeof v==='number'&&v>=0}).length;
-        let topN=answered.length;
-        let topMean=topN>0?answered.reduce((s,x)=>s+x.v,0)/topN:0;
-        let topTxt=topN>0?topMean.toFixed(1):'—';
-        return`<h3 style="font-size:14px;color:var(--blue-800);margin:16px 0 8px">${d.name}（维度均分 ${dmTxt} · 共 ${totalN} 题作答）<span style="font-size:12px;color:var(--gray-400);font-weight:400"> · 得分最高 ${topN} 项（平均 ${topTxt}）</span></h3>
-        <p style="font-size:11px;color:var(--gray-400);margin:0 0 6px">说明：维度均分 = 整个维度的所有有效作答题目平均；Top N 均分 = 下面列出的最高分 N 项的平均</p>
-        <table style="width:100%;border-collapse:collapse"><tbody>${items}</tbody></table>`;
-      }).join('');
-      return`<h2 style="font-size:16px;color:var(--blue-800);margin:20px 0 8px">${code==='SR'?'SR 感官调节问卷':'ER 执行调节问卷'}（${countAnswers(a,code)}/${Q.questionnaires[code].item_count}）</h2>${rows}`;
-    };
-    ansHtml=`<div class="card"><h2>问卷答案明细</h2><p style="font-size:12px;color:var(--gray-400);margin-bottom:4px">每个维度下列出得分最高的 5 道题，按分数从高到低排列，帮助快速定位最突出的行为表现。</p>${block('SR')}${block('ER')}</div>`;
   }
   // 病史展示文本
   let histTxt='';
@@ -365,7 +443,7 @@ function viewArchive(id){
     histTxt=parts.length?(' · '+parts.join(' · ')):'';
   }
   document.getElementById('view').innerHTML=`
-    <div class="card"><h2>${a.name} · Tomatis评估与训练档案</h2>
+    <div class="card"><h2>${a.name} · 评估档案</h2>
     <p style="font-size:13px;color:var(--gray-400);margin-bottom:4px">${a.age}岁 · ${a.gender} · 创建于 ${new Date(a.created).toLocaleDateString()}</p>
     ${a.complaint?`<p style="font-size:13px;margin-bottom:4px"><b>主诉：</b>${a.complaint}</p>`:''}
     ${histTxt?`<p style="font-size:13px;color:var(--gray-400);margin-bottom:4px"><b>既往病史：</b>${histTxt}</p>`:''}
@@ -383,14 +461,10 @@ function viewArchive(id){
     </div>
     <div class="mt-2" style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-outline btn-sm" onclick="renderDashboard()">返回工作台</button>
-      ${(sc+ec)>0?`<button class="btn btn-primary btn-sm" onclick="doGen()">${hasReport?'更新':'生成'}家长版评估报告</button>`:''}
+      ${(sc+ec)>0?`<button class="btn btn-primary btn-sm" onclick="doGen()">${hasReport?'查看/更新':'生成'}评估报告</button>`:''}
     </div></div>
     ${proHtml}
-    ${renderComboBlock(a)}
-    ${renderLTBlock(a)}
-    ${renderTrainBlock(a)}
-    ${renderHistoryBlock(a)}
-    ${ansHtml}`;
+    ${renderHistoryBlock(a)}`;
 }
 const DEMO_READING={"format_version":"1.1","patient":{"name":"演示学员","test_date":"2020-07-02"},"test":{"version":"LLT","curve_summary":{"shape":"dropping","shape_meaning":"下降型曲线：提示疲劳或缺乏动力，注意力集中困难，噪声环境中言语处理困难。该客户曲线整体呈下降趋势，需关注其日常精力与专注状态。","balance":"balanced","balance_meaning":"左右耳曲线处于相近dB水平：两个脑半球受到相同水平的能量刺激，平衡良好。","symmetry":"asymmetric","symmetry_meaning":"左右曲线形态不对称：声学信息在左右脑半球接收方式不一致，可能导致信息处理延迟、两侧信息矛盾，拖慢学习效率。","overall":"整体呈现下降型且左右不对称的曲线特征，提示疲劳/动力不足与左右处理差异并存，训练中宜先巩固基础区域（Z1/Z2）并关注右耳耐受。"},"ac_bc_relation":{"left":"case1","left_meaning":"AC/BC和谐运作、互补：理想状态，左耳内耳调节功能正常。","right":"case3","right_meaning":"AC整体下降+BC正常：提示外/中耳传输问题（耳垢栓塞、中耳炎、咽鼓管调节不足、耳硬化等），必须转介ENT排查。","notes":"右耳存在外/中耳传输疑点，训练前应先完成ENT检查，排除传导性障碍。"},"zones":{"z1":{"left":"normal","right":"attenuated","left_meaning":"Z1正常","right_meaning":"Z1（右耳）衰减：可能影响姿势平衡、身体地图、协调、节奏、情绪调节与社交化"},"z2":{"left":"normal","right":"attenuated","left_meaning":"Z2正常","right_meaning":"Z2（右耳）衰减：可能影响语言、语音意识、工作记忆、选择性注意力与交流"},"z3":{"left":"normal","right":"normal","left_meaning":"Z3正常","right_meaning":"Z3正常"}},"analytics":{"spatialization_errors":{"bc":0,"ac":1,"meaning":"AC空间定位错误1个，未达关注阈值（AC≥2个），暂不构成显著问题；若后续增多需排查听觉神经通路或频率颅骨转移。"},"selectivity":{"left":"open","right":"open","meaning":"双侧选择性开放：语言分析、工作记忆、规划排序能力良好，未见焦虑性关闭防御。"},"laterality":"right_dominant","laterality_meaning":"右耳主导：语言功能（速度、精度、流畅度）、情绪功能（积极情绪、压力管理）、能量功能（皮质觉醒）通常更优。"}},"interpretation":{"summary":"该客户右耳呈现外/中耳传输疑点（AC整体下降而BC正常），属必须优先处理的医学排查项，训练前应先完成ENT检查。若传导功能确认正常，其下降型+不对称曲线提示疲劳/动力不足与左右处理差异并存：训练中宜以巩固Z1/Z2基础区域为起点，避免高能量刺激，并密切观察右耳耐受。整体上，曲线结果与一般人群执行调节（ER系列）方向一致，但需在ENT确认后启动。","key_findings":["右耳AC整体下降、BC正常 → 外/中耳传输问题嫌疑，必须转介ENT","下降型曲线 → 疲劳/动力不足、注意力集中困难、噪声中言语处理困难","左右不对称 → 信息处理延迟风险，可能拖慢学习"],"behavioral_implications":["可能出现注意力不集中、学习时易疲劳、做事动力不足","嘈杂环境中听辨言语可能有困难，容易被误认为'不专心'","情绪上可能表现为回避任务、参与度低"]},"safety_alerts":[{"level":"red","label":"必须转介ENT","detail":"右耳AC整体下降+BC正常，属外/中耳传输问题，训练前须完成医学排查"}],"recommendation":{"series_hint":"ER","notes":"建议先完成右耳ENT检查排除传导性障碍；确认无异常后按ER系列从ER0起步，训练初期采用10分钟/轨的保守时长，观察右耳耐受后再逐步上调。"},"interpreter":{"name":"Tomatis解读智能体","date":"2026-08-27"}};
 const LT_CN={
@@ -1479,21 +1553,50 @@ function delTrain(id){
 }
 
 function renderHistoryBlock(arc){
-  let ass=getAssessments(arc);
-  if(!ass.length)return'';
-  let items=ass.map((x,i)=>{let r=x.report;let sig=r?r.dr.filter(d=>d.grade.color==='red').length:0;let ser=r?r.ser:'—';return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f0">
-    <div><div style="font-size:14px;font-weight:500">第 ${i+1} 次评估 · ${new Date(x.ts).toLocaleDateString()}${x.auto?' <span style="color:var(--green-600);font-size:11px;font-weight:400">（自动存档）</span>':''}</div>
-    <div style="font-size:12px;color:var(--gray-400)">系列 ${ser}${r?` · 显著困难 ${sig} 项 · Z1 ${r.zs.z1.toFixed(1)} / Z2 ${r.zs.z2.toFixed(1)} / Z3 ${r.zs.z3.toFixed(1)}`:''}</div></div>
-    <div style="display:flex;gap:6px;align-items:center">
-      <button class="btn btn-outline btn-sm" onclick="showReport(getA(state.archiveId),${i})">查看</button>
-      <button class="btn btn-outline btn-sm" onclick="delAssess(${i})" style="color:#c0392b">删除</button>
-      <input type="checkbox" id="cmp_${i}" value="${i}" style="width:16px;height:16px;align-self:center" title="选择用于对比">
-    </div></div>`}).join('');
-  return`<div class="card"><h2>评估历史（${ass.length} 次）</h2>${items}
-    <div class="mt-2" style="display:flex;gap:10px">
-      <button class="btn btn-primary btn-sm" onclick="doCompare()">对比选中的两次</button>
-      ${ass.length>=2?`<button class="btn btn-outline btn-sm" onclick="showTrend()">查看趋势曲线</button>`:''}
-    </div></div>`;
+  let raw=getAssessments(arc);
+  if(!raw.length)return'';
+  // 按时间正序排列（早 -> 晚）
+  let ordered=raw.map((x,origIdx)=>({x,origIdx})).sort((a,b)=>new Date(a.x.ts)-new Date(b.x.ts));
+  let items=ordered.map(({x,origIdx},seq)=>{
+    let r=x.report;
+    let sig=r?r.dr.filter(d=>d.grade.color==='red').length:0;
+    let ser=r?r.ser:'—';
+    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f0;gap:8px;flex-wrap:wrap">
+      <div><div style="font-size:14px;font-weight:500">第 ${seq+1} 次问卷评估 · ${new Date(x.ts).toLocaleDateString()}</div>
+      <div style="font-size:12px;color:var(--gray-400)">系列 ${ser}${r?` · 显著困难 ${sig} 项 · Z1 ${r.zs.z1.toFixed(1)} / Z2 ${r.zs.z2.toFixed(1)} / Z3 ${r.zs.z3.toFixed(1)}`:''}</div></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-outline btn-sm" onclick="showReport(getA(state.archiveId),${origIdx})">查看报告</button>
+        <button class="btn btn-outline btn-sm" onclick="delAssess(${origIdx})" style="color:#c0392b">删除</button>
+        <input type="checkbox" id="cmp_${origIdx}" value="${origIdx}" style="width:16px;height:16px;align-self:center" title="选择用于对比">
+      </div></div>`;
+  }).join('');
+
+  // 当有 ≥2 次问卷评估时，自动附上按时间顺序的全量维度对比表
+  let matrixHtml='';
+  if(ordered.length>=2){
+    let thCols=ordered.map(({x},seq)=>`<th style="padding:6px 8px;text-align:center;font-size:12px;border-bottom:1px solid #e5e7eb">第${seq+1}次<br><span style="font-weight:400;color:#6b7280">${(x.ts||'').slice(0,10)}</span></th>`).join('');
+    let trRows=allDims().map(d=>{
+      let tds=ordered.map(({x})=>{
+        let m=x.report&&x.report.dr?x.report.dr.find(y=>y.id===d.id):null;
+        let v=m&&m.mean!==null?m.mean:null;
+        let col=v===null?'#9ca3af':(v>R.grade.significant_min?'var(--red-600)':(v>=R.grade.watch_min?'var(--amber-600)':'var(--green-600)'));
+        return `<td style="padding:6px 8px;text-align:center;font-size:12.5px;font-weight:600;color:${col};border-bottom:1px solid #f3f4f6">${v!==null?v.toFixed(1):'—'}</td>`;
+      }).join('');
+      return `<tr><td style="padding:6px 8px;font-size:12.5px;border-bottom:1px solid #f3f4f6;white-space:nowrap">${d.name}</td>${tds}</tr>`;
+    }).join('');
+    matrixHtml=`<div style="margin-top:14px;overflow-x:auto">
+      <div style="font-size:13px;font-weight:600;color:var(--blue-800);margin-bottom:6px">历次问卷评估按时间顺序对比（维度均分 0-10）</div>
+      <table style="width:100%;border-collapse:collapse"><thead><tr><th style="padding:6px 8px;text-align:left;font-size:12px;border-bottom:1px solid #e5e7eb">维度</th>${thCols}</tr></thead><tbody>${trRows}</tbody></table>
+    </div>`;
+  }
+
+  return`<div class="card"><h2>问卷评估历史（${ordered.length} 次）</h2>${items}
+    <div class="mt-2" style="display:flex;gap:10px;flex-wrap:wrap">
+      ${ordered.length>=2?`<button class="btn btn-primary btn-sm" onclick="doCompare()">雷达图对比选中两次</button>`:''}
+      ${ordered.length>=2?`<button class="btn btn-outline btn-sm" onclick="showTrend()">查看历次趋势曲线</button>`:''}
+    </div>
+    ${matrixHtml}
+  </div>`;
 }
 function delAssess(i){
   let a=getA(state.archiveId),ass=(a.assessments||[]).slice();
