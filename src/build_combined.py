@@ -440,7 +440,7 @@ portal_html = """
     <button class="pt-btn pt-btn-primary pt-btn-block" style="padding:12px;" onclick="Cloud.doLogin()">登录</button>
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid #E5E7EB;text-align:center;font-size:11.5px;color:#6B7280;line-height:1.65;">
       仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断<br>
-      Copyright © 2023 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#6B7280;text-decoration:none;">粤ICP备15028598号-3</a>
+      Copyright © 2026 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#6B7280;text-decoration:none;">粤ICP备15028598号-11</a>
     </div>
   </div>
 </div>
@@ -500,7 +500,7 @@ portal_html = """
       <button class="pt-btn pt-btn-outline-light cloud-hide" onclick="Portal.openScanner('auto')">📷 扫码接收问卷</button>
     </div>
     <div style="margin-top:18px;text-align:center;font-size:12px;color:rgba(255,255,255,0.78);line-height:1.65;">
-      仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断 · Copyright © 2023 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.88);text-decoration:none;">粤ICP备15028598号-3</a>
+      仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断 · Copyright © 2026 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.88);text-decoration:none;">粤ICP备15028598号-11</a>
     </div>
   </div>
 </div>
@@ -515,7 +515,7 @@ portal_html = """
   </div>
   <div class="fg-wrap" id="fgView"></div>
   <div style="padding:16px 12px 8px;text-align:center;font-size:11.5px;color:#6B7280;line-height:1.65;">
-    仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断 · Copyright © 2023 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#6B7280;text-decoration:none;">粤ICP备15028598号-3</a>
+    仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断 · Copyright © 2026 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#6B7280;text-decoration:none;">粤ICP备15028598号-11</a>
   </div>
 </div>
 
@@ -1866,14 +1866,14 @@ final_html = f"""<!DOCTYPE html>
 <div id="liteRoot" style="display:none;">
 {lite_body}
 <div style="padding:16px 12px 24px;text-align:center;font-size:11.5px;color:#64748B;line-height:1.65;">
-  仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断 · Copyright © 2023 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#64748B;text-decoration:none;">粤ICP备15028598号-3</a>
+  仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断 · Copyright © 2026 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#64748B;text-decoration:none;">粤ICP备15028598号-11</a>
 </div>
 </div>
 
 <div id="fullRoot" style="display:none;">
 {full_body}
 <div style="padding:16px 12px 24px;text-align:center;font-size:11.5px;color:#64748B;line-height:1.65;">
-  仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断 · Copyright © 2023 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#64748B;text-decoration:none;">粤ICP备15028598号-3</a>
+  仅供教育与听觉倾听功能训练辅助参考，非临床医疗诊断 · Copyright © 2026 深圳市洗耳魔文化传播有限公司版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:#64748B;text-decoration:none;">粤ICP备15028598号-11</a>
 </div>
 </div>
 
