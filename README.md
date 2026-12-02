@@ -1,6 +1,6 @@
 # Tomatis 双问卷评估系统（精简快筛 + SR/ER 深度评估）
 
-支持**多账号云端自动同步模式**（FastAPI + SQLite，拟部署至 `https://assess.tomatischina.cn`），同时向下兼容纯静态离线单文件运行。
+支持**多账号云端自动同步模式**（FastAPI + SQLite，部署于 `https://assess.fit-2-learn.com.cn`），同时向下兼容纯静态离线单文件运行。
 
 ## 核心特性
 

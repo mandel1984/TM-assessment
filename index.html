@@ -953,7 +953,7 @@ body.cloud-mode .cloud-hide { display: none !important; }
     </div>
     <div class="pt-field">
       <label>网页链接</label>
-      <input id="ptSingleUrl" placeholder="https://assess.tomatischina.cn/" oninput="Portal.drawSingleQr()" />
+      <input id="ptSingleUrl" placeholder="https://assess.fit-2-learn.com.cn/" oninput="Portal.drawSingleQr()" />
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div class="pt-field">
@@ -4783,7 +4783,7 @@ window.Portal = (function() {
 
   function drawPoster() {
     const rawUrl = (document.getElementById('ptPosterUrl').value || '').trim();
-    const base = rawUrl ? rawUrl.split('?')[0].split('#')[0] : 'https://assess.tomatischina.cn/';
+    const base = rawUrl ? rawUrl.split('?')[0].split('#')[0] : 'https://assess.fit-2-learn.com.cn/';
     const cu = window.Cloud && window.Cloud.isEnabled() ? window.Cloud.getUser() : null;
     const ownerSuffix = cu ? ('&u=' + encodeURIComponent(cu.username)) : '';
     const liteUrl = base + '?mode=lite&fill=1' + ownerSuffix;
@@ -4927,7 +4927,7 @@ window.Portal = (function() {
 
   function drawSingleQr() {
     const rawUrl = (document.getElementById('ptSingleUrl').value || '').trim();
-    const base = rawUrl ? rawUrl.split('?')[0].split('#')[0] : 'https://assess.tomatischina.cn/';
+    const base = rawUrl ? rawUrl.split('?')[0].split('#')[0] : 'https://assess.fit-2-learn.com.cn/';
     const cu = window.Cloud && window.Cloud.isEnabled() ? window.Cloud.getUser() : null;
     const ownerSuffix = cu ? ('&u=' + encodeURIComponent(cu.username)) : '';
     singleQrTargetUrl = base + '?mode=' + singleQrType + '&fill=1' + ownerSuffix;
