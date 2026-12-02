@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tomatis 儿童发展问卷评估系统 · 原型</title>
+<title>儿童发展问卷评估系统</title>
 <script src="lib/chart.umd.min.js"></script>
 <script src="lib/jszip.min.js"></script>
 <script src="data.js"></script>
@@ -706,7 +706,7 @@ function renderComboBlock(arc){
 
 function renderLTBlock(arc){
   let lts=arc.lts||[];
-  let html=`<div class="card"><h2>听力测试（Tomatis Listening Test）</h2>`;
+  let html=`<div class="card"><h2>听力测试</h2>`;
   // 已保存的记录
   if(lts.length){
     html+=lts.map((lt,i)=>`<div style="padding:10px 0;border-bottom:1px solid #f0f0f0">
@@ -849,7 +849,7 @@ function loadDemoReading(){
 
 function importLTReading(){
   document.getElementById('view').innerHTML=`<div class="card"><h2>导入解读结果</h2>
-    <p style="font-size:12px;color:var(--gray-400);margin-bottom:12px">选择U盘中的解读结果JSON文件（命名约定：Tomatis解读_客户名_日期.json）。系统将校验格式后存入档案。</p>
+    <p style="font-size:12px;color:var(--gray-400);margin-bottom:12px">选择解读结果JSON文件，系统将校验格式后存入档案。</p>
     <div class="form-g"><label>解读结果文件</label><input id="rdfile" type="file" accept=".json,application/json"></div>
     <div class="btns"><button class="btn btn-outline" onclick="viewArchive(state.archiveId)">取消</button><button class="btn btn-primary" onclick="doImportLTReading()">导入并校验</button><button class="btn btn-outline btn-sm" onclick="loadDemoReading()">使用内置示例</button></div></div>`;
 }

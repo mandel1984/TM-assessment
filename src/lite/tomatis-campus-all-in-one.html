@@ -689,7 +689,7 @@
   <div id="adminApp">
     <div class="adm-header">
       <div class="adm-header-left">
-        <h1>Tomatis 视听整合快筛 · 主办方汇总后台</h1>
+        <h1>视听整合快筛 · 管理后台</h1>
         <p id="sourceStatus">当前数据源：本机浏览器缓存（与家长问卷页同源实时同步）</p>
       </div>
       <div class="adm-actions">
@@ -1238,7 +1238,7 @@
           <div class="dim-score-row">
             <div>
               <div class="dim-score-name">${dim.name}</div>
-              <div class="dim-score-desc">对应 Tomatis 区域：${dim.zone}</div>
+              <div class="dim-score-desc">对应频区：${dim.zone}</div>
             </div>
             <span class="dim-score-val ${tag.cls}">${val} 分 · ${tag.text}</span>
           </div>
@@ -1313,7 +1313,7 @@
       const res = computeScores();
       const mapLvl = { green: "绿灯(良好)", yellow: "黄灯(需关注)", red: "红灯(重点预警)" };
       const txt = [
-        "【Tomatis 视听整合快筛报告】",
+        "【视听整合快筛报告】",
         `家长：${state.info.parentName} (${state.info.department})`,
         `年级：${state.info.grade} | 主要困扰：${state.info.concern}`,
         `综合评级：${mapLvl[res.level]} (均分 ${res.overall}/10)`,
@@ -1647,7 +1647,7 @@
       const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `Tomatis高校快筛汇总_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `视听整合快筛汇总_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     }
 
@@ -1663,7 +1663,7 @@
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `Tomatis快筛档案备份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `视听整合快筛备份_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
 

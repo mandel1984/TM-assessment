@@ -220,7 +220,7 @@ function fullExportBackup(){
   let payload={format:'tomatis_proto_backup',version:1,exportedAt:now.toISOString(),count:arcs.length,archives:arcs};
   let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
   let url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=`Tomatis完整版档案备份_${stamp}.json`;document.body.appendChild(a);a.click();document.body.removeChild(a);
+  a.href=url;a.download=`深度评估档案备份_${stamp}.json`;document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function fullTriggerImportBackup(){let el=document.getElementById('fullBackupFileInput');if(el){el.value='';el.click()}}
@@ -427,7 +427,7 @@ portal_html = """
      ========================================================= -->
 <div id="ptLoginRoot" style="display:none;min-height:100vh;background:linear-gradient(145deg,#0B274C 0%,#185FA5 52%,#007A87 100%);align-items:center;justify-content:center;padding:20px;">
   <div style="background:#fff;border-radius:16px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 16px 40px rgba(0,0,0,0.22);">
-    <h2 style="margin:0 0 18px;font-size:20px;color:#0C447C;text-align:center;">Tomatis 评估系统</h2>
+    <h2 style="margin:0 0 18px;font-size:20px;color:#0C447C;text-align:center;">儿童发展评估系统</h2>
     <div class="pt-field">
       <label>账号</label>
       <input id="ptLoginUser" autocomplete="username" placeholder="请输入登录名" onkeydown="if(event.key==='Enter')document.getElementById('ptLoginPwd').focus()" />
@@ -456,7 +456,7 @@ portal_html = """
       此状态下只能看到界面、按钮无法点击。请改用：<b>① 电脑浏览器双击打开</b>；或 <b>② 部署为 https:// 网页链接后用 iPad Safari 打开（可添加到主屏幕当 App 用）</b>；或 <b>③ 使用支持本地运行 JS 的 iPad 应用（如 Documents / Koder）打开</b>。
     </div>
     <div class="pt-hero">
-      <h1>Tomatis 评估系统</h1>
+      <h1>儿童发展评估系统</h1>
     </div>
 
     <div class="pt-grid">
@@ -510,7 +510,7 @@ portal_html = """
      ========================================================= -->
 <div id="fullGuestRoot" style="display:none;">
   <div class="fg-nav">
-    <h1 id="fgNavTitle">Tomatis 儿童发展问卷填写</h1>
+    <h1 id="fgNavTitle">儿童发展问卷填写</h1>
     <span id="fgNavRight"></span>
   </div>
   <div class="fg-wrap" id="fgView"></div>
@@ -535,7 +535,7 @@ portal_html = """
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div class="pt-field">
         <label>主标题</label>
-        <input id="ptPosterTitle" value="Tomatis 儿童发展评估" oninput="Portal.drawPoster()" />
+        <input id="ptPosterTitle" value="儿童发展评估" oninput="Portal.drawPoster()" />
       </div>
       <div class="pt-field">
         <label>副标题</label>
@@ -1054,7 +1054,7 @@ window.Portal = (function() {
     const ownerSuffix = cu ? ('&u=' + encodeURIComponent(cu.username)) : '';
     const liteUrl = base + '?mode=lite&fill=1' + ownerSuffix;
     const fullUrl = base + '?mode=full&fill=1' + ownerSuffix;
-    const title = (document.getElementById('ptPosterTitle').value || 'Tomatis 儿童发展评估').trim();
+    const title = (document.getElementById('ptPosterTitle').value || '儿童发展评估').trim();
     const sub = (document.getElementById('ptPosterSub').value || (cu ? '微信或相机扫码填写 · 完成后自动提交' : '微信或相机扫码填写')).trim();
 
     document.getElementById('ptPosterLinks').innerHTML =
@@ -1105,7 +1105,7 @@ window.Portal = (function() {
 
     const cards = [
       { x: startX, tag: '精简版 · 快速筛查', tagBg: '#E6F4F5', tagFg: '#007A87', name: '视听整合快筛', desc: '14 题 · 约 2 分钟完成', note: '适合初访快速了解听觉专注与读写状态', url: liteUrl },
-      { x: startX + cardW + gap, tag: '完整版 · 深度评估', tagBg: '#E6F1FB', tagFg: '#185FA5', name: 'SR + ER 全面评估', desc: 'SR 103 题 + ER 56 题（可选）', note: '适合建档与制定专业 Tomatis 训练方案', url: fullUrl }
+      { x: startX + cardW + gap, tag: '完整版 · 深度评估', tagBg: '#E6F1FB', tagFg: '#185FA5', name: 'SR + ER 全面评估', desc: 'SR 103 题 + ER 56 题（可选）', note: '适合建档与制定专业发展支持方案', url: fullUrl }
     ];
 
     cards.forEach(c => {
@@ -1157,14 +1157,14 @@ window.Portal = (function() {
     // Footer
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = '26px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(cu ? ('Tomatis 评估中心 · ' + cu.display_name + '专属二维码') : 'Tomatis 儿童发展与视听整合评估中心', W / 2, H - 95);
+    ctx.fillText(cu ? ('儿童发展评估中心 · ' + cu.display_name + '专属二维码') : '儿童发展与视听整合评估中心', W / 2, H - 95);
   }
 
   function downloadPoster() {
     const canvas = document.getElementById('ptPosterCanvas');
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
-    a.download = 'Tomatis_iPad双码屏保海报.png';
+    a.download = 'iPad双码屏保海报.png';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1184,7 +1184,7 @@ window.Portal = (function() {
       urlInp.value = window.location.href.split('?')[0].split('#')[0];
     }
     document.getElementById('ptSingleTitle').value =
-      singleQrType === 'lite' ? '视听整合快速筛查' : 'Tomatis SR + ER 深度评估';
+      singleQrType === 'lite' ? '视听整合快速筛查' : 'SR + ER 深度评估';
     document.getElementById('ptSingleSub').value =
       cu ? '微信扫码填写 · 完成后自动提交' : '微信扫码填写';
     document.getElementById('ptSingleQrModal').classList.add('open');
@@ -1267,7 +1267,7 @@ window.Portal = (function() {
     const canvas = document.getElementById('ptSingleCanvas');
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
-    a.download = (singleQrType === 'lite' ? 'Tomatis_精简快筛二维码' : 'Tomatis_深度评估二维码') + '.png';
+    a.download = (singleQrType === 'lite' ? '精简快筛二维码' : '深度评估二维码') + '.png';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1830,8 +1830,8 @@ final_html = f"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Tomatis评估">
-<title>Tomatis 双问卷评估系统（精简版 + 完整版二合一）</title>
+<meta name="apple-mobile-web-app-title" content="发展评估">
+<title>儿童发展双问卷评估系统</title>
 <script>/* lib/chart.umd.min.js */
 {chart_js}
 </script>
