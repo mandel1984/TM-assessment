@@ -67,10 +67,14 @@ window.Cloud = (function() {
     bar.style.display = 'flex';
     const roleTag = user.role === 'admin'
       ? '<span style="background:#FEF3C7;color:#92400E;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;">管理员</span>'
-      : '';
+      : (user.role === 'manager'
+        ? '<span style="background:#DBEAFE;color:#1E40AF;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;">机构主管</span>'
+        : '');
     const adminBtn = user.role === 'admin'
       ? '<button class="pt-mini-back" onclick="Cloud.openUsersModal()">👥 账号管理</button>'
-      : '';
+      : (user.role === 'manager'
+        ? '<button class="pt-mini-back" onclick="Cloud.openUsersModal()">👥 下级账号管理</button>'
+        : '');
     bar.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="font-size:13px;font-weight:600;">👤 ${escapeHtml(user.display_name)}</span>
@@ -183,11 +187,30 @@ window.Cloud = (function() {
     }
   }
 
-  // ---- Admin Users Management ----
+  // ---- Admin & Manager Users Management ----
   function openUsersModal() {
-    if (!user || user.role !== 'admin') return;
+    if (!user || (user.role !== 'admin' && user.role !== 'manager')) return;
+    const isAdmin = user.role === 'admin';
+    const titleEl = document.getElementById('ptUsersModalTitle');
+    if (titleEl) titleEl.textContent = isAdmin ? '👥 账号管理' : '👥 下级账号管理';
+    const formTitle = document.getElementById('ptNewUserFormTitle');
+    if (formTitle) formTitle.textContent = isAdmin ? '新增账号' : '新增下级账号';
+    const roleSel = document.getElementById('ptNewURole');
+    const parentSel = document.getElementById('ptNewUParent');
+    if (roleSel) {
+      roleSel.style.display = isAdmin ? '' : 'none';
+      roleSel.value = 'staff';
+    }
+    if (parentSel) parentSel.style.display = isAdmin ? '' : 'none';
     document.getElementById('ptUsersModal').classList.add('open');
     loadUsersList();
+  }
+
+  function onNewRoleChange() {
+    const roleSel = document.getElementById('ptNewURole');
+    const parentSel = document.getElementById('ptNewUParent');
+    if (!roleSel || !parentSel) return;
+    parentSel.style.display = (user && user.role === 'admin' && roleSel.value === 'staff') ? '' : 'none';
   }
 
   async function loadUsersList() {
@@ -196,13 +219,25 @@ window.Cloud = (function() {
     try {
       const d = await api('/api/admin/users');
       const list = d.users || [];
+      const isAdmin = user && user.role === 'admin';
+      // Populate parent dropdown for admin
+      const parentSel = document.getElementById('ptNewUParent');
+      if (isAdmin && parentSel) {
+        const managers = list.filter(x => x.role === 'manager');
+        parentSel.innerHTML = '<option value="">直属总部（无上级）</option>' +
+          managers.map(m => `<option value="${m.id}">归属：${escapeHtml(m.display_name)} (${escapeHtml(m.username)})</option>`).join('');
+      }
       if (!list.length) {
-        box.innerHTML = '<div style="text-align:center;padding:16px;color:#6B7280;font-size:13px;">暂无账号</div>';
+        box.innerHTML = `<div style="text-align:center;padding:16px;color:#6B7280;font-size:13px;">${isAdmin ? '暂无账号' : '暂无下级账号，可在上方新增'}</div>`;
         return;
       }
       box.innerHTML = list.map(u => {
         const isSelf = user && u.id === user.id;
-        const roleTxt = u.role === 'admin' ? '<span style="color:#B45309;font-weight:600;">管理员</span>' : '老师';
+        const roleTxt = u.role === 'admin'
+          ? '<span style="color:#B45309;font-weight:600;">管理员</span>'
+          : (u.role === 'manager'
+            ? '<span style="color:#1D4ED8;font-weight:600;">机构主管</span>'
+            : (u.parent_name ? `下级账号 · 归属 ${escapeHtml(u.parent_name)}` : '普通账号'));
         const statusTxt = u.is_active ? '<span style="color:#059669;">启用</span>' : '<span style="color:#DC2626;">已禁用</span>';
         return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #E5E7EB;border-radius:10px;margin-bottom:8px;flex-wrap:wrap;">
           <div>
@@ -210,6 +245,7 @@ window.Cloud = (function() {
             <div style="font-size:12px;color:#6B7280;margin-top:2px;">${roleTxt} · ${statusTxt} · 快筛 ${u.lite_count} 份 / 深度 ${u.full_count} 份</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="pt-btn pt-btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="Cloud.renameUser(${u.id}, '${escapeHtml(u.display_name)}')">改名</button>
             <button class="pt-btn pt-btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="Cloud.resetUserPwd(${u.id}, '${escapeHtml(u.display_name)}')">重置密码</button>
             ${!isSelf ? `<button class="pt-btn pt-btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="Cloud.toggleUserActive(${u.id}, ${u.is_active ? 'false' : 'true'})">${u.is_active ? '禁用' : '启用'}</button>` : ''}
             ${!isSelf && (u.lite_count + u.full_count === 0) ? `<button class="pt-btn pt-btn-danger" style="padding:5px 10px;font-size:12px;" onclick="Cloud.deleteUser(${u.id}, '${escapeHtml(u.display_name)}')">删除</button>` : ''}
@@ -225,13 +261,16 @@ window.Cloud = (function() {
     const username = (document.getElementById('ptNewUName').value || '').trim();
     const display_name = (document.getElementById('ptNewDName').value || '').trim();
     const password = (document.getElementById('ptNewUPwd').value || '').trim();
-    const role = document.getElementById('ptNewURole').value || 'staff';
+    const isAdmin = user && user.role === 'admin';
+    const role = isAdmin ? (document.getElementById('ptNewURole').value || 'staff') : 'staff';
+    const pVal = isAdmin && role === 'staff' ? (document.getElementById('ptNewUParent')?.value || '') : '';
+    const parent_id = pVal ? Number(pVal) : null;
     if (!username || !display_name || password.length < 4) {
       alert('请填写登录名、姓名，密码至少 4 位');
       return;
     }
     try {
-      await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ username, display_name, password, role }) });
+      await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ username, display_name, password, role, parent_id }) });
       document.getElementById('ptNewUName').value = '';
       document.getElementById('ptNewDName').value = '';
       document.getElementById('ptNewUPwd').value = '';
@@ -239,6 +278,19 @@ window.Cloud = (function() {
     } catch (e) {
       alert(e.message);
     }
+  }
+
+  async function renameUser(uid, oldName) {
+    const name = prompt(`修改「${oldName}」的显示名称：`, oldName);
+    if (!name || !name.trim() || name.trim() === oldName) return;
+    try {
+      await api('/api/admin/users/' + uid, { method: 'PATCH', body: JSON.stringify({ display_name: name.trim() }) });
+      await loadUsersList();
+      if (user && user.id === uid) {
+        user.display_name = name.trim();
+        renderUserBar();
+      }
+    } catch (e) { alert(e.message); }
   }
 
   async function resetUserPwd(uid, dname) {
@@ -411,8 +463,10 @@ window.Cloud = (function() {
     openChangePwdModal,
     submitChangePwd,
     openUsersModal,
+    onNewRoleChange,
     loadUsersList,
     createUser,
+    renameUser,
     resetUserPwd,
     toggleUserActive,
     deleteUser,

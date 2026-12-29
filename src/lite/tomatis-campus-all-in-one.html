@@ -712,6 +712,9 @@
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('today')">当天</button>
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('7d')">近 7 天</button>
           <button class="adm-btn adm-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="setLiteQuickRange('30d')">近 30 天</button>
+          <select id="liteOwnerFilter" onchange="applyLiteDateFilter()" style="display:none;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;color:var(--navy);">
+            <option value="">全部账号</option>
+          </select>
           <label style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#475569;font-size:12.5px;">
             <input type="checkbox" id="liteShowHidden" onchange="applyLiteDateFilter()" /> 显示已隐藏
           </label>
@@ -1362,6 +1365,7 @@
       }
 
       allRecords.sort((a, b) => (b.id || 0) - (a.id || 0));
+      populateLiteOwnerFilter();
       renderAdminSummary();
       renderAdminList();
       if (selectedId) {
@@ -1381,14 +1385,35 @@
       return null;
     }
 
+    function populateLiteOwnerFilter() {
+      const sel = document.getElementById("liteOwnerFilter");
+      if (!sel) return;
+      const prev = sel.value || "";
+      const map = new Map();
+      allRecords.forEach(r => {
+        if (r._ownerId != null && r._ownerName) map.set(String(r._ownerId), r._ownerName);
+      });
+      if (map.size > 1) {
+        sel.style.display = "";
+        sel.innerHTML = `<option value="">全部账号（${map.size}）</option>` +
+          Array.from(map.entries()).map(([id, nm]) => `<option value="${id}">${nm}</option>`).join("");
+        if (map.has(prev)) sel.value = prev;
+      } else {
+        sel.style.display = "none";
+        sel.value = "";
+      }
+    }
+
     function getScopedLiteRecords() {
       const sVal = (document.getElementById("liteDateStart")?.value || "").trim();
       const eVal = (document.getElementById("liteDateEnd")?.value || "").trim();
+      const ownerVal = (document.getElementById("liteOwnerFilter")?.value || "").trim();
       const showHidden = !!document.getElementById("liteShowHidden")?.checked;
       const startTs = sVal ? new Date(sVal + "T00:00:00").getTime() : null;
       const endTs = eVal ? new Date(eVal + "T23:59:59.999").getTime() : null;
       return allRecords.filter(r => {
         if (!showHidden && r.hidden) return false;
+        if (ownerVal && String(r._ownerId || "") !== ownerVal) return false;
         if (startTs !== null || endTs !== null) {
           const d = parseLiteRecordDate(r);
           if (!d) return false;

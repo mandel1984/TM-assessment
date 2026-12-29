@@ -31,7 +31,7 @@ db.ensure_default_admin(
     display_name=os.getenv("ADMIN_DISPLAY_NAME", "总部管理员"),
 )
 
-app = FastAPI(title="Tomatis Assessment Server", docs_url=None, redoc_url=None)
+app = FastAPI(title="儿童视听评估系统", docs_url=None, redoc_url=None)
 
 
 # ---- Signed Session Cookie Helpers ----
@@ -71,9 +71,9 @@ def get_current_user(request: Request) -> dict[str, Any]:
     return user
 
 
-def require_admin(user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    if user["role"] != "admin":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="仅管理员可执行此操作")
+def require_user_manager(user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    if user["role"] not in ("admin", "manager"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="仅管理员或机构主管可执行此操作")
     return user
 
 
@@ -83,6 +83,7 @@ def _public_user(user: dict[str, Any]) -> dict[str, Any]:
         "username": user["username"],
         "display_name": user["display_name"],
         "role": user["role"],
+        "parent_id": user.get("parent_id"),
     }
 
 
@@ -106,6 +107,7 @@ class CreateUserReq(BaseModel):
     display_name: str = Field(..., min_length=1, max_length=40)
     password: str = Field(..., min_length=4, max_length=128)
     role: str = "staff"
+    parent_id: Optional[int] = None
 
 
 class UpdateUserReq(BaseModel):
@@ -113,6 +115,7 @@ class UpdateUserReq(BaseModel):
     password: Optional[str] = Field(None, min_length=4, max_length=128)
     is_active: Optional[bool] = None
     role: Optional[str] = None
+    parent_id: Optional[int] = None
 
 
 # ---- Health & Frontend ----
@@ -176,54 +179,95 @@ def auth_change_password(req: ChangePwdReq, user: dict[str, Any] = Depends(get_c
     return {"ok": True}
 
 
-# ---- Admin User Management ----
+# ---- Admin & Manager User Management ----
 @app.get("/api/admin/users")
-def admin_list_users(_: dict[str, Any] = Depends(require_admin)) -> dict[str, Any]:
-    return {"users": db.list_users_with_counts()}
+def admin_list_users(actor: dict[str, Any] = Depends(require_user_manager)) -> dict[str, Any]:
+    return {"users": db.list_users_with_counts(actor)}
 
 
 @app.post("/api/admin/users")
-def admin_create_user(req: CreateUserReq, _: dict[str, Any] = Depends(require_admin)) -> dict[str, Any]:
+def admin_create_user(req: CreateUserReq, actor: dict[str, Any] = Depends(require_user_manager)) -> dict[str, Any]:
     uname = req.username.strip()
     if not re.match(r"^[A-Za-z0-9_.-]{2,32}$", uname):
         raise HTTPException(status_code=400, detail="登录名仅支持 2-32 位字母、数字、下划线或短横线")
     if db.get_user_by_username(uname):
         raise HTTPException(status_code=409, detail="该登录名已存在")
-    created = db.create_user(uname, req.display_name, req.password, req.role)
+
+    if actor["role"] == "manager":
+        # Manager can only create subordinate staff accounts under themselves
+        role = "staff"
+        parent_id = actor["id"]
+    else:
+        role = req.role if req.role in ("admin", "manager", "staff") else "staff"
+        parent_id = req.parent_id if role == "staff" else None
+        if parent_id is not None:
+            parent_u = db.get_user_by_id(parent_id)
+            if not parent_u or parent_u["role"] not in ("manager", "admin"):
+                raise HTTPException(status_code=400, detail="指定的上级账号无效")
+
+    created = db.create_user(uname, req.display_name, req.password, role, parent_id)
     return {"ok": True, "user": created}
 
 
 @app.patch("/api/admin/users/{uid}")
-def admin_update_user(uid: int, req: UpdateUserReq, admin: dict[str, Any] = Depends(require_admin)) -> dict[str, Any]:
+def admin_update_user(uid: int, req: UpdateUserReq, actor: dict[str, Any] = Depends(require_user_manager)) -> dict[str, Any]:
     target = db.get_user_by_id(uid)
     if not target:
         raise HTTPException(status_code=404, detail="账号不存在")
-    if target["id"] == admin["id"]:
+
+    if actor["role"] == "manager":
+        if target.get("parent_id") != actor["id"]:
+            raise HTTPException(status_code=403, detail="无权操作非本机构下级账号")
+        updated = db.update_user(
+            uid,
+            display_name=req.display_name,
+            password=req.password,
+            is_active=req.is_active,
+        )
+        return {"ok": True, "user": updated}
+
+    # Admin path
+    if target["id"] == actor["id"]:
         if req.is_active is False:
             raise HTTPException(status_code=400, detail="不能禁用当前登录的管理员账号")
-        if req.role == "staff":
+        if req.role and req.role != "admin":
             raise HTTPException(status_code=400, detail="不能降级当前登录的管理员账号")
-    if target["role"] == "admin" and (req.is_active is False or req.role == "staff"):
+    if target["role"] == "admin" and (req.is_active is False or (req.role and req.role != "admin")):
         if db.count_active_admins() <= 1:
             raise HTTPException(status_code=400, detail="系统至少需要保留一个启用的管理员账号")
+
+    parent_arg: Any = ...
+    if req.parent_id is not None:
+        if req.parent_id == 0:
+            parent_arg = None
+        else:
+            parent_u = db.get_user_by_id(req.parent_id)
+            if not parent_u or parent_u["role"] not in ("manager", "admin") or parent_u["id"] == uid:
+                raise HTTPException(status_code=400, detail="指定的上级账号无效")
+            parent_arg = req.parent_id
+
     updated = db.update_user(
         uid,
         display_name=req.display_name,
         password=req.password,
         is_active=req.is_active,
         role=req.role,
+        parent_id=parent_arg,
     )
     return {"ok": True, "user": updated}
 
 
 @app.delete("/api/admin/users/{uid}")
-def admin_delete_user(uid: int, admin: dict[str, Any] = Depends(require_admin)) -> dict[str, Any]:
-    if uid == admin["id"]:
-        raise HTTPException(status_code=400, detail="不能删除当前登录的管理员账号")
+def admin_delete_user(uid: int, actor: dict[str, Any] = Depends(require_user_manager)) -> dict[str, Any]:
+    if uid == actor["id"]:
+        raise HTTPException(status_code=400, detail="不能删除当前登录的账号")
     target = db.get_user_by_id(uid)
     if not target:
         raise HTTPException(status_code=404, detail="账号不存在")
-    if target["role"] == "admin" and db.count_active_admins() <= 1:
+    if actor["role"] == "manager":
+        if target.get("parent_id") != actor["id"]:
+            raise HTTPException(status_code=403, detail="无权删除非本机构下级账号")
+    elif target["role"] == "admin" and db.count_active_admins() <= 1:
         raise HTTPException(status_code=400, detail="不能删除最后一个管理员账号")
     ok, msg = db.delete_user(uid)
     if not ok:
@@ -235,7 +279,7 @@ def admin_delete_user(uid: int, admin: dict[str, Any] = Depends(require_admin)) 
 def _resolve_active_owner(username: str) -> dict[str, Any]:
     owner = db.get_user_by_username(username)
     if not owner or not owner["is_active"]:
-        raise HTTPException(status_code=404, detail="该测评链接对应的老师账号无效或已停用")
+        raise HTTPException(status_code=404, detail="该测评链接对应的账号无效或已停用")
     return owner
 
 
@@ -250,7 +294,7 @@ def public_submit_lite(username: str, payload: dict[str, Any]) -> dict[str, Any]
     owner = _resolve_active_owner(username)
     if not isinstance(payload, dict) or not payload.get("answers"):
         raise HTTPException(status_code=400, detail="问卷数据不完整")
-    saved = db.upsert_lite_record(owner["id"], payload)
+    saved = db.upsert_lite_record(owner["id"], payload, allowed_owners=[owner["id"]])
     return {"ok": True, "id": saved["id"], "owner_name": owner["display_name"]}
 
 
@@ -259,7 +303,7 @@ def public_submit_full(username: str, payload: dict[str, Any]) -> dict[str, Any]
     owner = _resolve_active_owner(username)
     if not isinstance(payload, dict) or not payload.get("name"):
         raise HTTPException(status_code=400, detail="档案数据不完整")
-    saved = db.upsert_full_archive(owner["id"], payload)
+    saved = db.upsert_full_archive(owner["id"], payload, allowed_owners=[owner["id"]])
     return {"ok": True, "id": saved["id"], "owner_name": owner["display_name"]}
 
 
@@ -271,7 +315,8 @@ def list_lite(owner_id: Optional[int] = None, user: dict[str, Any] = Depends(get
 
 @app.post("/api/lite/records")
 def save_lite(payload: dict[str, Any], user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    saved = db.upsert_lite_record(user["id"], payload)
+    allowed = db.get_visible_owner_ids(user)
+    saved = db.upsert_lite_record(user["id"], payload, allowed_owners=allowed)
     return {"ok": True, "record": saved}
 
 
@@ -291,7 +336,8 @@ def list_full(owner_id: Optional[int] = None, user: dict[str, Any] = Depends(get
 
 @app.post("/api/full/archives")
 def save_full(payload: dict[str, Any], user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    saved = db.upsert_full_archive(user["id"], payload, is_admin=(user["role"] == "admin"))
+    allowed = db.get_visible_owner_ids(user)
+    saved = db.upsert_full_archive(user["id"], payload, allowed_owners=allowed)
     return {"ok": True, "archive": saved}
 
 

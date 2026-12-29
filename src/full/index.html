@@ -92,7 +92,7 @@ function getSafety(arc){let alerts=[];let ans=mergedAnswers(arc);for(let rl of R
 function genReport(arc){let dr=[];for(let d of allDims()){let m=dimMean(arc,d.id);dr.push({id:d.id,name:d.name,mean:m,grade:grd(m)})}let zs=zScores(arc),ser=decide(arc),sp=R.programs.start[ser],fp=selProg(ser,zs),dur=calcDur(arc),saf=getSafety(arc);let adv=[];for(let[k,t]of Object.entries(R.other_domain_advice)){for(let did of k.split('|')){let m=dimMean(arc,did);if(m!==null&&m>=R.grade.watch_min){adv.push(t);break}}}return{dr,zs,ser,sp,fp,dur,saf,adv,ts:new Date().toISOString()}}
 
 // ---- UI ----
-let _dashFilter={start:'',end:'',showHidden:false,kw:''};
+let _dashFilter={start:'',end:'',showHidden:false,kw:'',ownerId:''};
 function setFullQuickRange(kind){
   const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   if(kind==='all'){_dashFilter.start='';_dashFilter.end='';}
@@ -100,11 +100,12 @@ function setFullQuickRange(kind){
   renderDashboard();
 }
 function applyFullFilter(){
-  let s=document.getElementById('fullDateStart'),e=document.getElementById('fullDateEnd'),h=document.getElementById('fullShowHidden'),k=document.getElementById('fullSearchKw');
+  let s=document.getElementById('fullDateStart'),e=document.getElementById('fullDateEnd'),h=document.getElementById('fullShowHidden'),k=document.getElementById('fullSearchKw'),o=document.getElementById('fullOwnerFilter');
   if(s)_dashFilter.start=s.value||'';
   if(e)_dashFilter.end=e.value||'';
   if(h)_dashFilter.showHidden=!!h.checked;
   if(k)_dashFilter.kw=(k.value||'').trim().toLowerCase();
+  if(o)_dashFilter.ownerId=o.value||'';
   renderDashboard();
 }
 function toggleFullHidden(id,ev){
@@ -134,10 +135,14 @@ function renderDashboard(){
     if(demo&&demo.demoVersion<2){arcs=arcs.filter(a=>a.id!=='demo');let nd=createDemo();nd.demoVersion=2;arcs.push(nd);saveArchives(arcs);}
     if(!arcs.length){let demo=createDemo();demo.demoVersion=2;arcs=[demo];saveArchives(arcs);}
   }
+  let ownerMap=new Map();
+  arcs.forEach(a=>{if(a._ownerId!=null&&a._ownerName)ownerMap.set(String(a._ownerId),a._ownerName);});
+  if(_dashFilter.ownerId&&!ownerMap.has(_dashFilter.ownerId))_dashFilter.ownerId='';
   let startTs=_dashFilter.start?new Date(_dashFilter.start+'T00:00:00').getTime():null;
   let endTs=_dashFilter.end?new Date(_dashFilter.end+'T23:59:59.999').getTime():null;
   let scoped=arcs.filter(a=>{
     if(!_dashFilter.showHidden&&a.hidden)return false;
+    if(_dashFilter.ownerId&&String(a._ownerId||'')!==_dashFilter.ownerId)return false;
     if(startTs!==null||endTs!==null){
       let t=a.created?new Date(a.created).getTime():NaN;
       if(isNaN(t))return false;
@@ -151,6 +156,11 @@ function renderDashboard(){
     return true;
   });
 
+  let ownerSelHtml=ownerMap.size>1?`<select id="fullOwnerFilter" onchange="applyFullFilter()" style="padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12.5px">
+    <option value="">全部账号（${ownerMap.size}）</option>
+    ${Array.from(ownerMap.entries()).map(([id,nm])=>`<option value="${id}" ${_dashFilter.ownerId===id?'selected':''}>${nm}</option>`).join('')}
+  </select>`:'';
+
   // 日期区间筛选栏
   let h=`<div class="card" style="padding:14px 18px">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px">
@@ -161,6 +171,7 @@ function renderDashboard(){
       <button class="btn btn-outline btn-sm" onclick="setFullQuickRange('all')">全部</button>
       <button class="btn btn-outline btn-sm" onclick="setFullQuickRange('7d')">近 7 天</button>
       <button class="btn btn-outline btn-sm" onclick="setFullQuickRange('30d')">近 30 天</button>
+      ${ownerSelHtml}
       <input id="fullSearchKw" value="${_dashFilter.kw}" placeholder="搜索姓名/主诉" onkeydown="if(event.key==='Enter')applyFullFilter()" style="padding:5px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12.5px;min-width:140px">
       <button class="btn btn-outline btn-sm" onclick="applyFullFilter()">筛选</button>
       <label style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;color:var(--gray-800)">

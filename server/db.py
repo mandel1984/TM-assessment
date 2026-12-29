@@ -1,7 +1,6 @@
 import hashlib
 import hmac
 import json
-import os
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -10,6 +9,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+VALID_ROLES = ("admin", "manager", "staff")
 
 
 def now_iso() -> str:
@@ -25,7 +25,7 @@ def hash_password(password: str, salt: Optional[str] = None) -> str:
 
 def verify_password(password: str, stored_hash: str) -> bool:
     try:
-        scheme, salt, hex_dk = stored_hash.split("$", 2)
+        scheme, salt, _ = stored_hash.split("$", 2)
         if scheme != "pbkdf2_sha256":
             return False
         calc = hash_password(password, salt)
@@ -69,7 +69,9 @@ class Database:
                     password_hash TEXT NOT NULL,
                     role TEXT NOT NULL DEFAULT 'staff',
                     is_active INTEGER NOT NULL DEFAULT 1,
-                    created_at TEXT NOT NULL
+                    parent_id INTEGER DEFAULT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (parent_id) REFERENCES users(id)
                 );
 
                 CREATE TABLE IF NOT EXISTS lite_records (
@@ -91,13 +93,18 @@ class Database:
                 CREATE INDEX IF NOT EXISTS idx_full_owner ON full_archives(owner_id);
                 """
             )
+            # Smoothly migrate existing databases missing parent_id
+            cols = [r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
+            if "parent_id" not in cols:
+                conn.execute("ALTER TABLE users ADD COLUMN parent_id INTEGER DEFAULT NULL")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_users_parent ON users(parent_id)")
 
     def ensure_default_admin(self, username: str, password: str, display_name: str) -> None:
         with self._connect() as conn:
             cur = conn.execute("SELECT COUNT(*) AS c FROM users WHERE role = 'admin'")
             if cur.fetchone()["c"] == 0:
                 conn.execute(
-                    "INSERT INTO users (username, display_name, password_hash, role, is_active, created_at) VALUES (?, ?, ?, 'admin', 1, ?)",
+                    "INSERT INTO users (username, display_name, password_hash, role, is_active, parent_id, created_at) VALUES (?, ?, ?, 'admin', 1, NULL, ?)",
                     (username.strip(), display_name.strip() or "总部管理员", hash_password(password), now_iso()),
                 )
 
@@ -112,32 +119,62 @@ class Database:
             row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
             return dict(row) if row else None
 
-    def list_users_with_counts(self) -> list[dict[str, Any]]:
+    def get_visible_owner_ids(self, viewer: dict[str, Any]) -> Optional[list[int]]:
+        """Return None for admin (all owners), or list of allowed owner IDs for manager/staff."""
+        if viewer["role"] == "admin":
+            return None
+        if viewer["role"] == "manager":
+            with self._connect() as conn:
+                rows = conn.execute("SELECT id FROM users WHERE parent_id = ?", (viewer["id"],)).fetchall()
+            return [viewer["id"]] + [r["id"] for r in rows]
+        return [viewer["id"]]
+
+    def list_users_with_counts(self, viewer: dict[str, Any]) -> list[dict[str, Any]]:
         with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT u.id, u.username, u.display_name, u.role, u.is_active, u.created_at,
+            base_sql = """
+                SELECT u.id, u.username, u.display_name, u.role, u.is_active, u.parent_id, u.created_at,
+                       p.display_name AS parent_name,
                        (SELECT COUNT(*) FROM lite_records lr WHERE lr.owner_id = u.id) AS lite_count,
                        (SELECT COUNT(*) FROM full_archives fa WHERE fa.owner_id = u.id) AS full_count
                 FROM users u
-                ORDER BY CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END, u.id ASC
-                """
-            ).fetchall()
+                LEFT JOIN users p ON u.parent_id = p.id
+            """
+            if viewer["role"] == "admin":
+                rows = conn.execute(
+                    base_sql
+                    + " ORDER BY CASE u.role WHEN 'admin' THEN 0 WHEN 'manager' THEN 1 ELSE 2 END, COALESCE(u.parent_id, u.id), u.id ASC"
+                ).fetchall()
+            elif viewer["role"] == "manager":
+                rows = conn.execute(
+                    base_sql + " WHERE u.parent_id = ? ORDER BY u.id ASC",
+                    (viewer["id"],),
+                ).fetchall()
+            else:
+                return []
             return [dict(r) for r in rows]
 
-    def create_user(self, username: str, display_name: str, password: str, role: str = "staff") -> dict[str, Any]:
+    def create_user(
+        self,
+        username: str,
+        display_name: str,
+        password: str,
+        role: str = "staff",
+        parent_id: Optional[int] = None,
+    ) -> dict[str, Any]:
         uname = username.strip()
         dname = display_name.strip() or uname
-        if role not in ("admin", "staff"):
+        if role not in VALID_ROLES:
             role = "staff"
+        if role != "staff":
+            parent_id = None
         with self._connect() as conn:
             cur = conn.execute(
-                "INSERT INTO users (username, display_name, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)",
-                (uname, dname, hash_password(password), role, now_iso()),
+                "INSERT INTO users (username, display_name, password_hash, role, is_active, parent_id, created_at) VALUES (?, ?, ?, ?, 1, ?, ?)",
+                (uname, dname, hash_password(password), role, parent_id, now_iso()),
             )
             uid = cur.lastrowid
             row = conn.execute(
-                "SELECT id, username, display_name, role, is_active, created_at FROM users WHERE id = ?",
+                "SELECT id, username, display_name, role, is_active, parent_id, created_at FROM users WHERE id = ?",
                 (uid,),
             ).fetchone()
             return dict(row)
@@ -149,6 +186,7 @@ class Database:
         password: Optional[str] = None,
         is_active: Optional[bool] = None,
         role: Optional[str] = None,
+        parent_id: Any = ...,
     ) -> Optional[dict[str, Any]]:
         sets: list[str] = []
         vals: list[Any] = []
@@ -161,16 +199,21 @@ class Database:
         if is_active is not None:
             sets.append("is_active = ?")
             vals.append(1 if is_active else 0)
-        if role in ("admin", "staff"):
+        if role in VALID_ROLES:
             sets.append("role = ?")
             vals.append(role)
+            if role != "staff":
+                sets.append("parent_id = NULL")
+        if parent_id is not ... and role not in ("admin", "manager"):
+            sets.append("parent_id = ?")
+            vals.append(parent_id)
         if not sets:
             return self.get_user_by_id(uid)
         vals.append(uid)
         with self._connect() as conn:
             conn.execute(f"UPDATE users SET {', '.join(sets)} WHERE id = ?", vals)
             row = conn.execute(
-                "SELECT id, username, display_name, role, is_active, created_at FROM users WHERE id = ?",
+                "SELECT id, username, display_name, role, is_active, parent_id, created_at FROM users WHERE id = ?",
                 (uid,),
             ).fetchone()
             return dict(row) if row else None
@@ -181,6 +224,9 @@ class Database:
 
     def delete_user(self, uid: int) -> tuple[bool, str]:
         with self._connect() as conn:
+            cc = conn.execute("SELECT COUNT(*) AS c FROM users WHERE parent_id = ?", (uid,)).fetchone()["c"]
+            if cc > 0:
+                return False, f"该账号名下还有 {cc} 个下级账号，请先处理下级账号后再删除"
             lc = conn.execute("SELECT COUNT(*) AS c FROM lite_records WHERE owner_id = ?", (uid,)).fetchone()["c"]
             fc = conn.execute("SELECT COUNT(*) AS c FROM full_archives WHERE owner_id = ?", (uid,)).fetchone()["c"]
             if lc + fc > 0:
@@ -190,36 +236,25 @@ class Database:
 
     # ---- Lite Records ----
     def list_lite_records(self, viewer: dict[str, Any], owner_id_filter: Optional[int] = None) -> list[dict[str, Any]]:
+        allowed = self.get_visible_owner_ids(viewer)
         with self._connect() as conn:
-            if viewer["role"] == "admin":
+            base = """
+                SELECT lr.id, lr.owner_id, lr.payload_json, u.display_name AS owner_name, u.username AS owner_username
+                FROM lite_records lr JOIN users u ON lr.owner_id = u.id
+            """
+            if allowed is None:
                 if owner_id_filter is not None:
-                    rows = conn.execute(
-                        """
-                        SELECT lr.id, lr.owner_id, lr.payload_json, u.display_name AS owner_name, u.username AS owner_username
-                        FROM lite_records lr JOIN users u ON lr.owner_id = u.id
-                        WHERE lr.owner_id = ?
-                        ORDER BY lr.id ASC
-                        """,
-                        (owner_id_filter,),
-                    ).fetchall()
+                    rows = conn.execute(base + " WHERE lr.owner_id = ? ORDER BY lr.id ASC", (owner_id_filter,)).fetchall()
                 else:
-                    rows = conn.execute(
-                        """
-                        SELECT lr.id, lr.owner_id, lr.payload_json, u.display_name AS owner_name, u.username AS owner_username
-                        FROM lite_records lr JOIN users u ON lr.owner_id = u.id
-                        ORDER BY lr.id ASC
-                        """
-                    ).fetchall()
+                    rows = conn.execute(base + " ORDER BY lr.id ASC").fetchall()
             else:
-                rows = conn.execute(
-                    """
-                    SELECT lr.id, lr.owner_id, lr.payload_json, u.display_name AS owner_name, u.username AS owner_username
-                    FROM lite_records lr JOIN users u ON lr.owner_id = u.id
-                    WHERE lr.owner_id = ?
-                    ORDER BY lr.id ASC
-                    """,
-                    (viewer["id"],),
-                ).fetchall()
+                if owner_id_filter is not None:
+                    if owner_id_filter not in allowed:
+                        return []
+                    rows = conn.execute(base + " WHERE lr.owner_id = ? ORDER BY lr.id ASC", (owner_id_filter,)).fetchall()
+                else:
+                    ph = ",".join("?" * len(allowed))
+                    rows = conn.execute(base + f" WHERE lr.owner_id IN ({ph}) ORDER BY lr.id ASC", allowed).fetchall()
             result = []
             for r in rows:
                 obj = json.loads(r["payload_json"])
@@ -230,66 +265,68 @@ class Database:
                 result.append(obj)
             return result
 
-    def upsert_lite_record(self, owner_id: int, record: dict[str, Any]) -> dict[str, Any]:
+    def upsert_lite_record(
+        self,
+        owner_id: int,
+        record: dict[str, Any],
+        allowed_owners: Optional[list[int]] = None,
+    ) -> dict[str, Any]:
         clean = {k: v for k, v in record.items() if not k.startswith("_")}
         rid = int(clean.get("id") or int(datetime.now().timestamp() * 1000))
         clean["id"] = rid
         with self._connect() as conn:
-            # Avoid cross-owner overwrite on ID collision
             existing = conn.execute("SELECT owner_id FROM lite_records WHERE id = ?", (rid,)).fetchone()
-            if existing and existing["owner_id"] != owner_id:
-                rid = int(datetime.now().timestamp() * 1000) + secrets.randbelow(900) + 100
-                clean["id"] = rid
+            if existing:
+                can_update = (allowed_owners is None) or (existing["owner_id"] in allowed_owners)
+                if not can_update:
+                    rid = int(datetime.now().timestamp() * 1000) + secrets.randbelow(900) + 100
+                    clean["id"] = rid
+                    target_owner = owner_id
+                else:
+                    target_owner = existing["owner_id"]
+            else:
+                target_owner = owner_id
             conn.execute(
                 """
                 INSERT INTO lite_records (id, owner_id, payload_json, created_at)
                 VALUES (?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET payload_json = excluded.payload_json
                 """,
-                (rid, owner_id, json.dumps(clean, ensure_ascii=False), now_iso()),
+                (rid, target_owner, json.dumps(clean, ensure_ascii=False), now_iso()),
             )
         return clean
 
     def delete_lite_record(self, viewer: dict[str, Any], rid: int) -> bool:
+        allowed = self.get_visible_owner_ids(viewer)
         with self._connect() as conn:
-            if viewer["role"] == "admin":
+            if allowed is None:
                 cur = conn.execute("DELETE FROM lite_records WHERE id = ?", (rid,))
             else:
-                cur = conn.execute("DELETE FROM lite_records WHERE id = ? AND owner_id = ?", (rid, viewer["id"]))
+                ph = ",".join("?" * len(allowed))
+                cur = conn.execute(f"DELETE FROM lite_records WHERE id = ? AND owner_id IN ({ph})", [rid] + allowed)
             return cur.rowcount > 0
 
     # ---- Full Archives ----
     def list_full_archives(self, viewer: dict[str, Any], owner_id_filter: Optional[int] = None) -> list[dict[str, Any]]:
+        allowed = self.get_visible_owner_ids(viewer)
         with self._connect() as conn:
-            if viewer["role"] == "admin":
+            base = """
+                SELECT fa.id, fa.owner_id, fa.payload_json, u.display_name AS owner_name, u.username AS owner_username
+                FROM full_archives fa JOIN users u ON fa.owner_id = u.id
+            """
+            if allowed is None:
                 if owner_id_filter is not None:
-                    rows = conn.execute(
-                        """
-                        SELECT fa.id, fa.owner_id, fa.payload_json, u.display_name AS owner_name, u.username AS owner_username
-                        FROM full_archives fa JOIN users u ON fa.owner_id = u.id
-                        WHERE fa.owner_id = ?
-                        ORDER BY fa.updated_at DESC
-                        """,
-                        (owner_id_filter,),
-                    ).fetchall()
+                    rows = conn.execute(base + " WHERE fa.owner_id = ? ORDER BY fa.updated_at DESC", (owner_id_filter,)).fetchall()
                 else:
-                    rows = conn.execute(
-                        """
-                        SELECT fa.id, fa.owner_id, fa.payload_json, u.display_name AS owner_name, u.username AS owner_username
-                        FROM full_archives fa JOIN users u ON fa.owner_id = u.id
-                        ORDER BY fa.updated_at DESC
-                        """
-                    ).fetchall()
+                    rows = conn.execute(base + " ORDER BY fa.updated_at DESC").fetchall()
             else:
-                rows = conn.execute(
-                    """
-                    SELECT fa.id, fa.owner_id, fa.payload_json, u.display_name AS owner_name, u.username AS owner_username
-                    FROM full_archives fa JOIN users u ON fa.owner_id = u.id
-                    WHERE fa.owner_id = ?
-                    ORDER BY fa.updated_at DESC
-                    """,
-                    (viewer["id"],),
-                ).fetchall()
+                if owner_id_filter is not None:
+                    if owner_id_filter not in allowed:
+                        return []
+                    rows = conn.execute(base + " WHERE fa.owner_id = ? ORDER BY fa.updated_at DESC", (owner_id_filter,)).fetchall()
+                else:
+                    ph = ",".join("?" * len(allowed))
+                    rows = conn.execute(base + f" WHERE fa.owner_id IN ({ph}) ORDER BY fa.updated_at DESC", allowed).fetchall()
             result = []
             for r in rows:
                 obj = json.loads(r["payload_json"])
@@ -304,7 +341,7 @@ class Database:
         self,
         owner_id: int,
         archive: dict[str, Any],
-        is_admin: bool = False,
+        allowed_owners: Optional[list[int]] = None,
     ) -> dict[str, Any]:
         clean = {k: v for k, v in archive.items() if not k.startswith("_")}
         aid = str(clean.get("id") or f"a{int(datetime.now().timestamp() * 1000)}")
@@ -312,7 +349,8 @@ class Database:
         with self._connect() as conn:
             existing = conn.execute("SELECT owner_id FROM full_archives WHERE id = ?", (aid,)).fetchone()
             if existing:
-                if existing["owner_id"] != owner_id and not is_admin:
+                can_update = (allowed_owners is None) or (existing["owner_id"] in allowed_owners)
+                if not can_update:
                     aid = f"a{int(datetime.now().timestamp() * 1000)}_{secrets.randbelow(900) + 100}"
                     clean["id"] = aid
                     target_owner = owner_id
@@ -331,9 +369,11 @@ class Database:
         return clean
 
     def delete_full_archive(self, viewer: dict[str, Any], aid: str) -> bool:
+        allowed = self.get_visible_owner_ids(viewer)
         with self._connect() as conn:
-            if viewer["role"] == "admin":
+            if allowed is None:
                 cur = conn.execute("DELETE FROM full_archives WHERE id = ?", (aid,))
             else:
-                cur = conn.execute("DELETE FROM full_archives WHERE id = ? AND owner_id = ?", (aid, viewer["id"]))
+                ph = ",".join("?" * len(allowed))
+                cur = conn.execute(f"DELETE FROM full_archives WHERE id = ? AND owner_id IN ({ph})", [aid] + allowed)
             return cur.rowcount > 0

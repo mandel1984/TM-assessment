@@ -427,7 +427,7 @@ portal_html = """
      ========================================================= -->
 <div id="ptLoginRoot" style="display:none;min-height:100vh;background:linear-gradient(145deg,#0B274C 0%,#185FA5 52%,#007A87 100%);align-items:center;justify-content:center;padding:20px;">
   <div style="background:#fff;border-radius:16px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 16px 40px rgba(0,0,0,0.22);">
-    <h2 style="margin:0 0 18px;font-size:20px;color:#0C447C;text-align:center;">儿童发展评估系统</h2>
+    <h2 style="margin:0 0 18px;font-size:20px;color:#0C447C;text-align:center;">儿童视听评估系统</h2>
     <div class="pt-field">
       <label>账号</label>
       <input id="ptLoginUser" autocomplete="username" placeholder="请输入登录名" onkeydown="if(event.key==='Enter')document.getElementById('ptLoginPwd').focus()" />
@@ -456,7 +456,7 @@ portal_html = """
       此状态下只能看到界面、按钮无法点击。请改用：<b>① 电脑浏览器双击打开</b>；或 <b>② 部署为 https:// 网页链接后用 iPad Safari 打开（可添加到主屏幕当 App 用）</b>；或 <b>③ 使用支持本地运行 JS 的 iPad 应用（如 Documents / Koder）打开</b>。
     </div>
     <div class="pt-hero">
-      <h1>儿童发展评估系统</h1>
+      <h1>儿童视听评估系统</h1>
     </div>
 
     <div class="pt-grid">
@@ -497,6 +497,7 @@ portal_html = """
 
     <div class="pt-tools-bar">
       <button class="pt-btn pt-btn-white" onclick="Portal.openScreensaverModal()">🖼 生成双码屏保</button>
+      <button class="pt-btn pt-btn-outline-light" onclick="document.getElementById('ptGuideModal').classList.add('open')">📖 快速操作指南</button>
       <button class="pt-btn pt-btn-outline-light cloud-hide" onclick="Portal.openScanner('auto')">📷 扫码接收问卷</button>
     </div>
     <div style="margin-top:18px;text-align:center;font-size:12px;color:rgba(255,255,255,0.78);line-height:1.65;">
@@ -535,7 +536,7 @@ portal_html = """
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div class="pt-field">
         <label>主标题</label>
-        <input id="ptPosterTitle" value="儿童发展评估" oninput="Portal.drawPoster()" />
+        <input id="ptPosterTitle" value="儿童视听评估" oninput="Portal.drawPoster()" />
       </div>
       <div class="pt-field">
         <label>副标题</label>
@@ -664,28 +665,82 @@ portal_html = """
 </div>
 
 <!-- =========================================================
-     MODAL 5: ADMIN USER MANAGEMENT MODAL
+     MODAL 5: ADMIN / MANAGER USER MANAGEMENT MODAL
      ========================================================= -->
 <div class="pt-modal-backdrop" id="ptUsersModal">
-  <div class="pt-modal" style="max-width:620px;">
+  <div class="pt-modal" style="max-width:640px;">
     <div class="pt-modal-head">
-      <h3>👥 账号管理</h3>
+      <h3 id="ptUsersModalTitle">👥 账号管理</h3>
       <button class="pt-close" onclick="Portal.closeModal('ptUsersModal')">&times;</button>
     </div>
     <div style="background:#F8FAFC;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:14px;">
-      <div style="font-size:13px;font-weight:700;color:#0C447C;margin-bottom:8px;">新增账号</div>
+      <div id="ptNewUserFormTitle" style="font-size:13px;font-weight:700;color:#0C447C;margin-bottom:8px;">新增账号</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
         <input id="ptNewUName" placeholder="登录名（字母/数字）" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;" />
-        <input id="ptNewDName" placeholder="显示姓名（如张老师）" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;" />
+        <input id="ptNewDName" placeholder="显示名称（如张老师/分站名）" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;" />
         <input id="ptNewUPwd" type="password" placeholder="初始密码（至少4位）" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;" />
-        <select id="ptNewURole" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;">
+        <select id="ptNewURole" onchange="Cloud.onNewRoleChange()" style="padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;">
           <option value="staff">普通账号（老师）</option>
-          <option value="admin">管理员</option>
+          <option value="manager">机构主管（可建下级）</option>
+          <option value="admin">总部管理员</option>
+        </select>
+        <select id="ptNewUParent" style="grid-column:span 2;padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;">
+          <option value="">直属总部（无上级）</option>
         </select>
       </div>
       <button class="pt-btn pt-btn-primary pt-btn-block" style="padding:9px;font-size:13px;" onclick="Cloud.createUser()">+ 新增账号</button>
     </div>
     <div id="ptUsersList"></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 6: QUICK OPERATION GUIDE (FOR NEW OPERATORS)
+     ========================================================= -->
+<div class="pt-modal-backdrop" id="ptGuideModal">
+  <div class="pt-modal" style="max-width:660px;">
+    <div class="pt-modal-head">
+      <h3>📖 儿童视听评估系统 · 快速操作指南</h3>
+      <button class="pt-close" onclick="Portal.closeModal('ptGuideModal')">&times;</button>
+    </div>
+    <div style="font-size:13.5px;color:#374151;line-height:1.75;max-height:70vh;overflow-y:auto;padding-right:4px;">
+      <div style="background:#F0F9FF;border-left:4px solid #185FA5;padding:10px 14px;border-radius:6px;margin-bottom:14px;">
+        <b>一、两套问卷如何选择？</b><br>
+        • <b>精简快筛（14 题 · 约 2 分钟）</b>：适合讲座会场、初次到访快速排查，提交后立即出红/黄/绿灯评级与四维雷达图。<br>
+        • <b>深度评估（SR 103 题 + 可选 ER 56 题）</b>：适合建档与系统评估；家长填完 SR 后可选择继续填 ER 或直接提交，支持历次问卷按时间顺序对比。
+      </div>
+
+      <div style="background:#F8FAFC;border:1px solid #E5E7EB;padding:10px 14px;border-radius:8px;margin-bottom:12px;">
+        <b>二、方式 1：现场用 iPad / 电脑给家长填写</b><br>
+        1. 登录后在首页点击对应卡片的 <b>「现场填写」</b>，把设备交给家长作答。<br>
+        2. 家长提交后，数据<b>自动同步到当前账号后台</b>，左上角 <b>「← 主页」</b> 可返回首页。<br>
+        3. <i>防误看保护</i>：家长即使退回首页，点「管理后台」也必须重新输入当前账号密码才能进入。
+      </div>
+
+      <div style="background:#F8FAFC;border:1px solid #E5E7EB;padding:10px 14px;border-radius:8px;margin-bottom:12px;">
+        <b>三、方式 2：二维码扫码填写（免回扫自动入库）</b><br>
+        • <b>会场大屏投屏</b>：点击快筛或深度卡片里的 <b>「📱 生成快筛/深度二维码」</b>，可自定义会场标题并下载高清大图（1200×1200）投屏，参会家长微信扫码填写后全部自动汇总到你的后台。<br>
+        • <b>iPad 锁屏壁纸</b>：点击首页 <b>「🖼 生成双码屏保」</b>，下载双码海报设为 iPad 锁屏壁纸，家长进门扫码即填。<br>
+        • <i>提示</i>：每个账号生成的二维码都自动绑定本账号，客户无需登录，提交即自动归档。
+      </div>
+
+      <div style="background:#F8FAFC;border:1px solid #E5E7EB;padding:10px 14px;border-radius:8px;margin-bottom:12px;">
+        <b>四、在管理后台查看、统计与导出数据</b><br>
+        1. 点击首页对应卡片的 <b>「管理后台」</b> 并输入密码进入，点右上角 <b>「🔄 刷新」</b> 获取最新提交。<br>
+        2. <b>快筛后台</b>：支持按 <b>当天 / 近 7 天 / 近 30 天 / 自定义日期</b> 及归属账号查看统计分析、单人报告、隐藏/删除记录、导出 CSV 表格与 JSON 备份。<br>
+        3. <b>深度后台</b>：支持按日期与归属账号筛选客户档案、查看评估报告、复测录入与历次评估对比、隐藏/删除档案与备份恢复。
+      </div>
+
+      <div style="background:#F8FAFC;border:1px solid #E5E7EB;padding:10px 14px;border-radius:8px;margin-bottom:6px;">
+        <b>五、账号与下级管理（机构主管 / 管理员）</b><br>
+        • <b>机构主管账号</b>可点击顶部 <b>「👥 下级账号管理」</b> 为各站点/老师创建下级账号、改名、重置密码或禁用。<br>
+        • 下级账号只看自己名下数据；机构主管可在后台查看<b>自己及所有下级账号</b>的数据，并支持按具体下级账号筛选。<br>
+        • 建议首次登录后点击顶部 <b>「改密码」</b> 修改初始密码；在 iPad Safari 点「分享 → 添加到主屏幕」可全屏像 App 一样使用。
+      </div>
+    </div>
+    <div style="margin-top:14px;text-align:right;">
+      <button class="pt-btn pt-btn-primary" onclick="Portal.closeModal('ptGuideModal')">我知道了</button>
+    </div>
   </div>
 </div>
 """
@@ -1054,7 +1109,7 @@ window.Portal = (function() {
     const ownerSuffix = cu ? ('&u=' + encodeURIComponent(cu.username)) : '';
     const liteUrl = base + '?mode=lite&fill=1' + ownerSuffix;
     const fullUrl = base + '?mode=full&fill=1' + ownerSuffix;
-    const title = (document.getElementById('ptPosterTitle').value || '儿童发展评估').trim();
+    const title = (document.getElementById('ptPosterTitle').value || '儿童视听评估').trim();
     const sub = (document.getElementById('ptPosterSub').value || (cu ? '微信或相机扫码填写 · 完成后自动提交' : '微信或相机扫码填写')).trim();
 
     document.getElementById('ptPosterLinks').innerHTML =
@@ -1830,8 +1885,8 @@ final_html = f"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="发展评估">
-<title>儿童发展双问卷评估系统</title>
+<meta name="apple-mobile-web-app-title" content="儿童视听评估">
+<title>儿童视听评估系统</title>
 <script>/* lib/chart.umd.min.js */
 {chart_js}
 </script>
